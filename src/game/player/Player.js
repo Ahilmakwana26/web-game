@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PLAYER } from '../config.js';
 import { loadCharacter } from './Character.js';
+import { surfaceHeight } from '../world/NeighborhoodRoads.js';
 import { damp, dampAngle } from '../utils/math.js';
 
 /**
@@ -9,13 +10,14 @@ import { damp, dampAngle } from '../utils/math.js';
  * the building colliders provided by the world.
  */
 export class Player {
-  constructor(colliders = []) {
+  constructor(colliders = [], groundSampler = surfaceHeight) {
+    this.groundSampler=groundSampler;
     this.colliders = colliders;
-    this.position = new THREE.Vector3(0, 0, 8);
+    this.position = new THREE.Vector3(-7.2, 0.16, 36);
     this.velocity = new THREE.Vector3();
     this.onGround = true;
-    this.yaw = 0; // facing direction (radians)
-    this.heading = 0; // visual heading (smoothed)
+    this.yaw = Math.PI; // facing direction (radians)
+    this.heading = Math.PI; // visual heading (smoothed)
     this.walkPhase = 0;
 
     this.mesh = new THREE.Group();
@@ -74,8 +76,9 @@ export class Player {
     if (this._collides(next)) next.z = this.position.z;
 
     next.y += this.velocity.y * dt;
-    if (next.y <= 0) {
-      next.y = 0;
+    const groundHeight = this.getGroundHeight(next.x, next.z);
+    if (next.y <= groundHeight) {
+      next.y = groundHeight;
       this.velocity.y = 0;
       this.onGround = true;
     }
@@ -93,6 +96,8 @@ export class Player {
 
     this.mesh.position.copy(this.position);
   }
+
+  getGroundHeight(x, z) { return this.groundSampler(x,z); }
 
   /** AABB collision test against building colliders. */
   _collides(pos) {

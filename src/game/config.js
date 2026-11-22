@@ -4,7 +4,7 @@
 
 export const WORLD = {
   // Size of the playable ground plane (meters).
-  size: 140,
+  size: 3000,
   // Grid step used to place buildings / trees / roads.
   cell: 20,
 };
@@ -19,7 +19,7 @@ export const ROAD = {
 
 export const COLORS = {
   sky: 0x87ceeb,
-  fog: 0xc4cbd0,
+  fog: 0xb6c3c9,
   ground: 0x6fb04f,
   groundDark: 0x5a9a42,
   sidewalk: 0x9a9a9a,
@@ -55,14 +55,14 @@ export const COLORS = {
 };
 
 export const PLAYER = {
-  height: 1.8,
+  height: 1.85,
   radius: 0.4,
   walkSpeed: 4.5,
   runSpeed: 8.5,
   jumpSpeed: 7,
   gravity: 22,
   // Camera.
-  thirdPersonOffset: { x: 0, y: 2.6, z: -6.5 },
+  thirdPersonOffset: { x: 0, y: 1.25, z: -4.4 },
   firstPersonOffset: { x: 0, y: 1.6, z: 0 },
   mouseSensitivity: 0.0022,
   minPitch: -1.2,

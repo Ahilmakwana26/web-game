@@ -12,7 +12,7 @@ export class CameraRig {
   constructor(camera) {
     this.camera = camera;
     this.yaw = 0;
-    this.pitch = -0.1;
+    this.pitch = 0.05;
     this.mode = 'third'; // 'first' | 'third'
     this._targetYaw = 0;
   }
@@ -73,7 +73,7 @@ export class CameraRig {
       // Look slightly ahead of the player in the yaw direction.
       const lookAhead = new THREE.Vector3(
         -Math.sin(this.yaw) * 2,
-        1.0,
+        0.15,
         -Math.cos(this.yaw) * 2,
       );
       this.camera.lookAt(target.clone().add(lookAhead));

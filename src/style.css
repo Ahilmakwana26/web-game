@@ -135,3 +135,21 @@ body.pointer-locked .crosshair {
   .minimap { left: 12px; bottom: 110px; }
   .hint { width: calc(100% - 24px); bottom: 12px; }
 }
+
+.lighting-panel {
+  position: absolute; top: 62px; right: 16px; width: 255px;
+  pointer-events: auto; padding: 12px 14px; border-radius: 12px;
+  background: rgba(18,29,28,.92); border: 1px solid #ffffff30;
+  box-shadow: 0 8px 30px #0005; color: #ecf2e8;
+  max-height: calc(100vh - 90px); overflow: auto;
+}
+.lighting-panel summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.lighting-panel kbd { float: right; font: inherit; color: #bbd5c5; }
+.lighting-panel p { font-size: 12px; margin: 12px 0; color: #bac6bc; }
+.lighting-panel label { display: block; font-size: 14px; margin: 12px 0; }
+.lighting-panel output { float: right; font-variant-numeric: tabular-nums; color: #d5b781; }
+.lighting-panel input[type=range] { display: block; width: 100%; margin-top: 7px; accent-color: #d5b781; cursor: pointer; }
+.lighting-panel select,.lighting-panel button { width: 100%; margin-top: 6px; padding: 8px; border: 1px solid #ffffff30; border-radius: 6px; background: #293d37; color: #fff; font: inherit; }
+.lighting-panel input[type=color] { float: right; height: 25px; width: 48px; border: 0; }
+.lighting-panel button { cursor: pointer; }
+@media(max-width:600px) { .lighting-panel { width: 220px; right: 10px; } }

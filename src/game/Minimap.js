@@ -18,15 +18,13 @@ export class Minimap {
       const [x,z] = this.point(r.minX-margin,r.minZ-margin);
       ctx.fillRect(x,z,(r.maxX-r.minX+margin*2)*this.scale,(r.maxZ-r.minZ+margin*2)*this.scale);
     };
-    for(const r of world.roadRects) rect(r,'#b4b7aa',2.5);
+    for(const r of world.walkRects ?? []) rect(r,'#b4b7aa');
     for(const r of world.roadRects) rect(r,'#424d53');
-    for(const r of world.colliders) rect(r,'#d1bda0');
-    world.group.traverse(o => {
-      if(o.name === 'Palm' || o.name === 'Tree') {
-        const [x,z] = this.point(o.position.x,o.position.z);
-        ctx.beginPath();ctx.arc(x,z,5,0,Math.PI*2);ctx.fillStyle='#739f58';ctx.fill();
-      }
-    });
+    for(const r of (world.mapBuildings ?? world.colliders)) rect(r,'#d1bda0');
+    for(const tree of world.mapTrees ?? []) {
+      const [x,z]=this.point(tree.x,tree.z);
+      ctx.beginPath();ctx.arc(x,z,5,0,Math.PI*2);ctx.fillStyle='#739f58';ctx.fill();
+    }
   }
   get scale() { return 360/(this.extent*2); }
   point(x,z) { return [(x+this.extent)*this.scale,(z+this.extent)*this.scale]; }

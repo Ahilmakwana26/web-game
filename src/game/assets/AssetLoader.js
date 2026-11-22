@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
@@ -11,7 +12,20 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  */
 export class AssetLoader {
   constructor() {
-    this.gltfLoader = new GLTFLoader();
+    this.dracoLoader = new DRACOLoader();
+    this.dracoLoader.setDecoderPath('/decoders/draco/');
+    this.dracoLoader.setWorkerLimit(2);
+    this.gltfLoader = new GLTFLoader().setDRACOLoader(this.dracoLoader);
+    // Preserve diffuse foliage maps from older Sketchfab specular/glossiness exports.
+    this.gltfLoader.register(parser=>({name:'KHR_materials_pbrSpecularGlossiness',beforeRoot(){
+      for(const material of parser.json.materials ?? []) {
+        const legacy=material.extensions?.KHR_materials_pbrSpecularGlossiness;
+        if(!legacy)continue;
+        material.pbrMetallicRoughness={baseColorFactor:legacy.diffuseFactor ?? [1,1,1,1],
+          baseColorTexture:legacy.diffuseTexture,metallicFactor:0,roughnessFactor:1-(legacy.glossinessFactor ?? .2)};
+        delete material.extensions.KHR_materials_pbrSpecularGlossiness;
+      }
+    }}));
     this.textureLoader = new THREE.TextureLoader();
     this.exrLoader = new EXRLoader();
     this.cache = new Map();

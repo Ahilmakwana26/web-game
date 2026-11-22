@@ -18,6 +18,7 @@ export class InputManager {
 
   _bind() {
     window.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyL' && e.target instanceof Element && e.target.closest('input, select, button, summary')) return;
       const code = e.code;
       if (!this.keys.has(code)) this.pressed.add(code);
       this.keys.add(code);
@@ -32,6 +33,8 @@ export class InputManager {
     window.addEventListener('keyup', (e) => {
       this.keys.delete(e.code);
     });
+
+    window.addEventListener('blur',()=>{this.keys.clear();this.pressed.clear();});
 
     // Pointer lock.
     this.canvas.addEventListener('click', () => {
