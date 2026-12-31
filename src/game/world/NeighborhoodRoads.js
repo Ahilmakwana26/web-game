@@ -1,17 +1,19 @@
 import * as THREE from 'three';
 import { ASSETS } from '../config.js';
 
+export const DISTRICT = {minX:-52,maxX:43,minZ:-47,maxZ:47};
+export const SPAWN = {x:-7.2,y:.16,z:29};
 export const ROAD_RECTS = [
-  {minX:-5,maxX:5,minZ:-60,maxZ:60},
-  {minX:-53,maxX:-43,minZ:-33,maxZ:33},
-  {minX:-48,maxX:0,minZ:-33,maxZ:-23},
-  {minX:-48,maxX:0,minZ:23,maxZ:33},
+  {minX:-5,maxX:5,minZ:-40,maxZ:40},
+  {minX:-37,maxX:-27,minZ:-25,maxZ:25},
+  {minX:-32,maxX:0,minZ:-25,maxZ:-15},
+  {minX:-32,maxX:0,minZ:15,maxZ:25},
 ];
 export const WALK_RECTS = [
-  {minX:5,maxX:9.5,minZ:-60,maxZ:60},
-  ...[[-60,-33],[-23,23],[33,60]].map(([minZ,maxZ])=>({minX:-9.5,maxX:-5,minZ,maxZ})),
-  ...[[-57.5,-53],[-43,-38.5]].map(([minX,maxX])=>({minX,maxX,minZ:-23,maxZ:23})),
-  ...[-28,28].flatMap(z=>[-1,1].map(side=>({minX:-43,maxX:-5,minZ:z+side*7.25-2.25,maxZ:z+side*7.25+2.25}))),
+  {minX:5,maxX:9.5,minZ:-40,maxZ:40},
+  ...[[-40,-25],[-15,15],[25,40]].map(([minZ,maxZ])=>({minX:-9.5,maxX:-5,minZ,maxZ})),
+  ...[[-41.5,-37],[-27,-22.5]].map(([minX,maxX])=>({minX,maxX,minZ:-15,maxZ:15})),
+  ...[-20,20].flatMap(z=>[-1,1].map(side=>({minX:-27,maxX:-5,minZ:z+side*7.25-2.25,maxZ:z+side*7.25+2.25}))),
 ];
 export function surfaceHeight(x,z) {
   if(WALK_RECTS.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ))return .16;
@@ -34,13 +36,13 @@ export function buildNeighborhoodRoads(assets, road, fit) {
     }});
     group.add(object);
   };
-  for(const [start,end] of [[-60,-33],[-23,23],[33,60]]) segment(0,(start+end)/2,end-start);
-  segment(-48,0,46);
-  for(const z of [-28,28])segment(-24,z,38,Math.PI/2);
+  for(const [start,end] of [[-40,-25],[-15,15],[25,40]]) segment(0,(start+end)/2,end-start);
+  segment(-32,0,30);
+  for(const z of [-20,20])segment(-16,z,22,Math.PI/2);
   const asphalt=assets.loadMaterialTextures({color:ASSETS.roadColor,normal:ASSETS.roadNormal,roughness:ASSETS.roadRoughness,repeat:[2,2]});
   const junctionMat=new THREE.MeshStandardMaterial({...asphalt,roughness:.28});
   materials.push(junctionMat);
-  for(const x of [-48,0])for(const z of [-28,28]) {
+  for(const x of [-32,0])for(const z of [-20,20]) {
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(10,10),junctionMat);
     mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.06,z);mesh.receiveShadow=true;group.add(mesh);
   }

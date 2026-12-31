@@ -42,6 +42,7 @@ export class AssetLoader {
       this.gltfLoader.load(
         url,
         (gltf) => {
+          gltf.scene.animations=gltf.animations;
           this.cache.set(url, gltf);
           resolve(gltf);
         },

@@ -12,8 +12,8 @@ export function setupScene() {
   const sun = new THREE.DirectionalLight(0xffdfaf, 2.4);
   sun.position.set(-45, 48, 22);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { near: 1, far: 220, left: -65, right: 65, top: 80, bottom: -80 });
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { near: 1, far: 160, left: -60, right: 45, top: 55, bottom: -55 });
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = .035;
   scene.add(sun);
@@ -37,7 +37,7 @@ export function setupScene() {
         #include <colorspace_fragment>
       }`,
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1800,48,24),material);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(450,24,12),material);
   sky.frustumCulled=false;
   scene.add(sky);
   new HDRLoader().load(ASSETS.sky, texture => {
@@ -51,9 +51,9 @@ export function setupScene() {
   const hills = new THREE.Group();
   hills.name='Distant landscape';
   const hillMat=new THREE.MeshStandardMaterial({color:0x748876,roughness:1});
-  for(let i=0;i<14;i++) {
-    const angle=i/14*Math.PI*2;
-    const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),hillMat);
+  for(let i=0;i<8;i++) {
+    const angle=i/8*Math.PI*2;
+    const hill=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),hillMat);
     hill.scale.set(65+(i%3)*18,16+(i%4)*7,65);
     hill.position.set(Math.cos(angle)*310,-10,Math.sin(angle)*310);
     hills.add(hill);

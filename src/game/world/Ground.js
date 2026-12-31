@@ -13,9 +13,6 @@ export function createGround(assets) {
 
   const groundTex = assets.loadMaterialTextures({
     color: ASSETS.groundColor,
-    normal: ASSETS.groundNormal,
-    roughness: ASSETS.groundRoughness,
-    displacement: ASSETS.groundDisplacement,
     repeat: [WORLD.size / 4, WORLD.size / 4],
   });
 
@@ -45,5 +42,8 @@ export function createGround(assets) {
   mesh.receiveShadow = true;
   group.add(mesh);
 
+  // Two cheap backdrop triangles hide the horizon edge; this is not a playable map extension.
+  const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshBasicMaterial({color:0x596c49}));
+  backdrop.rotation.x=-Math.PI/2;backdrop.position.y=-.04;group.add(backdrop);
   return group;
 }

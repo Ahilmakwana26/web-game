@@ -1,0 +1,6 @@
+// dev helper: import('/tools/drive.js') in the console, then sim(seconds, 'KeyW KeyA')
+window.sim = (sec, keys = '', every, log) => { const g = game; g.input.k.clear(); keys.split(' ').filter(Boolean).forEach(k => g.input.k.add(k)); const out = []; const n = Math.round(sec * 60), r = g.post.render; for (let i = 0; i < n; i++) { if (i < n - 1) g.post.render = () => {}; else g.post.render = r; g.frame(1 / 60); if (every && i % every === 0) out.push(log(g)); } g.post.render = r; g.input.k.clear(); return out; };
+window.info = () => { const c = game.car; return [(c.speed * 3.6) | 0, +c.pos.x.toFixed(1), +c.pos.y.toFixed(2), +c.pos.z.toFixed(1), 'yaw', +c.yaw.toFixed(2), 'slip', +c.drift.toFixed(2), 'g' + c.gear, 'len', ...c.wheels.map(w => +w.len.toFixed(2)), 'hp', c.health | 0, 'av', +c.av.y.toFixed(2)].join(' '); };
+// look(from, at, fov) pins the camera for inspection, look() releases it. parade(x, z) lines up one of every vehicle.
+window.look = (p, t, f = 50) => { const r = game.cam; delete r.update; if (p) r.update = () => { r.c.position.set(...p); r.c.fov = f; r.c.updateProjectionMatrix(); r.c.lookAt(...t); }; };
+window.parade = (x, z, kinds = Object.keys(game.models)) => kinds.map((k, i) => game.traffic.add(k, { mode: 'parked', x: x + (i % 6) * 4.2, z: z + (i / 6 | 0) * 9, y: 0, yaw: .5 }));

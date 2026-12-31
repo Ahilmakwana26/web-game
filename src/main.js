@@ -1,11 +1,6 @@
 import './style.css';
-import { Game } from './game/Game.js';
+import { Game } from './city/game.js';
 
-const canvas = document.getElementById('game-canvas');
-const game = new Game(canvas);
-
-game.init().then(() => game.start()).catch(error => {
-  console.error('Game initialization failed:', error);
-  const loading = document.getElementById('game-loading');
-  if (loading) loading.textContent = 'Could not load the game assets. Check the connection and reload.';
-});
+const game = new Game(document.getElementById('view'), document.getElementById('ui'));
+game.load().catch(e => { console.error(e); game.hud.fail(e.message); });
+if (import.meta.env.DEV) window.game = game;

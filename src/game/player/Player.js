@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PLAYER } from '../config.js';
 import { loadCharacter } from './Character.js';
-import { surfaceHeight } from '../world/NeighborhoodRoads.js';
+import { surfaceHeight, SPAWN } from '../world/NeighborhoodRoads.js';
 import { damp, dampAngle } from '../utils/math.js';
 
 /**
@@ -13,7 +13,7 @@ export class Player {
   constructor(colliders = [], groundSampler = surfaceHeight) {
     this.groundSampler=groundSampler;
     this.colliders = colliders;
-    this.position = new THREE.Vector3(-7.2, 0.16, 36);
+    this.position = new THREE.Vector3(SPAWN.x, SPAWN.y, SPAWN.z);
     this.velocity = new THREE.Vector3();
     this.onGround = true;
     this.yaw = Math.PI; // facing direction (radians)
@@ -28,8 +28,11 @@ export class Player {
 
   async load() {
     this.avatar = await loadCharacter();
+    this.avatar.model.traverse(o=>{if(o.isMesh)o.castShadow=false;});
     this.mesh.add(this.avatar.model);
     this.avatar.update(0, 'idle');
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.36,16),new THREE.MeshBasicMaterial({color:0x111a13,transparent:true,opacity:.2,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2;shadow.position.y=.012;this.mesh.add(shadow);
   }
 
   /**

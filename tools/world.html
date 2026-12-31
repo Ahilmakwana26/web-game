@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>world test</title><style>body{margin:0;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Sky } from '/src/city/core/sky.js'; import { Post } from '/src/city/core/post.js'; import { Culler } from '/src/city/core/occlusion.js'; import { LightBaker } from '/src/city/core/lightbake.js';
+import { loadPack, objectMaterial, quantStats } from '/src/city/core/geo.js'; import { planCity, groundHeight, setRamps } from '/src/city/world/plan.js'; import { Buildings } from '/src/city/world/buildings.js'; import { Ground } from '/src/city/world/ground.js'; import { Trees } from '/src/city/world/trees.js'; import { Props } from '/src/city/world/props.js'; import { U } from '/src/city/core/shared.js';
+const t0=performance.now(), T=n=>console.log(n,(performance.now()-t0)|0,'ms');
+const r=new THREE.WebGLRenderer({canvas:c,powerPreference:'high-performance'}); r.setSize(innerWidth,innerHeight,false); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFShadowMap; r.info.autoReset=false; r.toneMapping=THREE.NoToneMapping;
+const s=new THREE.Scene(), cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.2,2500); const sky=new Sky(r,s); await sky.load();
+const pack=await loadPack('/assets/city/models.pack'); T('pack'); const plan=planCity(); T('plan'); const mat=objectMaterial(); const g=new Ground(s); await g.build(); T('ground'); const b=new Buildings(plan,s); T('buildings');
+const props=new Props(plan,pack,mat,s,groundHeight); setRamps(plan.ramps); T('props'); const trees=new Trees(r,plan,s,groundHeight); T('trees'); const baker=new LightBaker(r,plan.boxes,plan.lights); T('bake');
+const post=new Post(r); post.resize(innerWidth,innerHeight); const cull=new Culler(b.occluders);
+cam.position.set(84,3,60); cam.lookAt(84,8,-60);
+window.W={THREE,r,s,cam,sky,plan,b,props,trees,baker,post,cull,U,quantStats,g};
+window.view=(t,x,y,z,lx,ly,lz)=>{ sky.time=t; cam.position.set(x,y,z); cam.lookAt(lx,ly,lz); sky.update(0,cam.position,0,true); baker.slice=-1; baker.update(sky.lightDir,0,true); frame(0); };
+window.frame=dt=>{ r.info.reset(); U.uTime.value+=dt; cam.updateMatrixWorld(); cull.begin(cam); const k=1; b.update(cull,cam.position,k); g.update(cull); props.update(dt,cull,cam.position,k); trees.update(cull,cam.position,k,sky.day*(1-sky.night)); post.mOut.uniforms.exposure.value=sky.exposure; post.render(s,cam); const q=new Uint8Array(4); r.getContext().readPixels(0,0,1,1,6408,5121,q); };
+view(16.5,84,3,60,84,8,-60); T('first frame');
+</script>

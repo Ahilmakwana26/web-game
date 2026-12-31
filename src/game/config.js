@@ -4,7 +4,7 @@
 
 export const WORLD = {
   // Size of the playable ground plane (meters).
-  size: 3000,
+  size: 180,
   // Grid step used to place buildings / trees / roads.
   cell: 20,
 };

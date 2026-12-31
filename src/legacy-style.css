@@ -1,0 +1,156 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #fff;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Loading screen */
+#game-loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1020;
+  color: #cfe3ff;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+  z-index: 100;
+}
+
+/* HUD overlay */
+#game-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.fps {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(10, 15, 30, 0.5);
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  display: none;
+}
+
+body.pointer-locked .crosshair {
+  display: block;
+}
+
+.hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  background: rgba(10, 15, 30, 0.55);
+  backdrop-filter: blur(6px);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e6efff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hint strong {
+  font-size: 14px;
+  color: #fff;
+}
+
+/* Title (top-left) */
+.game-title {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.minimap {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  width: clamp(150px, 19vw, 220px);
+  padding: 10px;
+  border: 1px solid rgba(216,237,221,.28);
+  border-radius: 16px;
+  background: rgba(15,29,25,.88);
+  box-shadow: 0 8px 32px #0005;
+  backdrop-filter: blur(10px);
+}
+.minimap canvas { display: block; width: 100%; border-radius: 8px; }
+.minimap-heading { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .08em; padding: 0 0 8px; color: #e2ecda; }
+.minimap-heading span { color: #95c5ae; }
+.minimap-caption { font-size: 12px; padding-top: 8px; color: #bacdbf; }
+.map-key { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #7de5eb; }
+@media (max-width: 700px) {
+  .minimap { left: 12px; bottom: 110px; }
+  .hint { width: calc(100% - 24px); bottom: 12px; }
+}
+
+.lighting-panel {
+  position: absolute; top: 62px; right: 16px; width: 255px;
+  pointer-events: auto; padding: 12px 14px; border-radius: 12px;
+  background: rgba(18,29,28,.92); border: 1px solid #ffffff30;
+  box-shadow: 0 8px 30px #0005; color: #ecf2e8;
+  max-height: calc(100vh - 90px); overflow: auto;
+}
+.lighting-panel summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.lighting-panel kbd { float: right; font: inherit; color: #bbd5c5; }
+.lighting-panel p { font-size: 12px; margin: 12px 0; color: #bac6bc; }
+.lighting-panel label { display: block; font-size: 14px; margin: 12px 0; }
+.lighting-panel output { float: right; font-variant-numeric: tabular-nums; color: #d5b781; }
+.lighting-panel input[type=range] { display: block; width: 100%; margin-top: 7px; accent-color: #d5b781; cursor: pointer; }
+.lighting-panel select,.lighting-panel button { width: 100%; margin-top: 6px; padding: 8px; border: 1px solid #ffffff30; border-radius: 6px; background: #293d37; color: #fff; font: inherit; }
+.lighting-panel input[type=color] { float: right; height: 25px; width: 48px; border: 0; }
+.lighting-panel button { cursor: pointer; }
+@media(max-width:600px) { .lighting-panel { width: 220px; right: 10px; } }
+.return-street { position: absolute; top: 48px; left: 16px; pointer-events: auto; border: 1px solid #ffffff40; border-radius: 7px; padding: 7px 10px; color: #eff7ed; background: #172c23d9; cursor: pointer; font: inherit; font-size: 13px; }
