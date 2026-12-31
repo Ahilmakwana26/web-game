@@ -1,13 +1,13 @@
 import { clamp, wrapAngle } from '../core/shared.js';
 import { groundHeight } from '../world/plan.js';
 import { overlap } from '../vehicles/physics.js';
-import { route } from './traffic.js';
+import { route, keepRight } from './traffic.js';
 
 /** Wanted level + pursuit AI. */
 export class Police {
   constructor(game) { this.g = game; this.heat = 0; this.stars = 0; this.hidden = 0; this.bust = 0; this.units = []; this.cool = 0; this.heli = null; }
   crime(h) { this.heat = Math.min(5.4, this.heat + h); const s = Math.min(5, Math.floor(this.heat)); if (s > this.stars) { this.stars = s; this.g.hud.stars(s); this.g.audio.blip(300, .2); } this.hidden = 0; }
-  clear() { this.heat = this.stars = this.hidden = this.bust = 0; this.g.hud.stars(0); for (const u of this.units) { u.mode = 'free'; u.fx[2] = 0; } this.units.length = 0; }
+  clear() { this.heat = this.stars = this.hidden = this.bust = 0; this.g.hud.stars(0); this.g.hud.busting(0); this.g.hud.evading(0); for (const u of this.units) { u.mode = 'free'; u.fx[2] = 0; } this.units.length = 0; }
   update(dt) {
     const g = this.g, T = g.traffic, P = g.focus; this.units = this.units.filter(u => T.cars.includes(u)); this.cool -= dt; this.heli?.update(dt, this.stars, P, g.time); if (!this.stars) { this.heat = Math.max(0, this.heat - dt * .02); return; }
     if (this.units.length < Math.min(6, 1 + this.stars) && this.cool <= 0) { const c = T.add(this.stars > 2 && Math.random() < .45 ? 'policesuv' : 'police', { mode: 'cop', fx: [0, 1, 1, 0], path: null, think: 0, stuck: 0 }); if (T.spawnAt(c, P.x, P.z, 70, 200, P.fx, P.fz)) { c.mode = 'cop'; this.units.push(c); } else T.remove(c); this.cool = 2.2; }
@@ -16,8 +16,8 @@ export class Police {
     const slow = P.speed < 2.4, near = this.units.some(u => Math.hypot(u.x - P.x, u.z - P.z) < (g.driving ? 7 : 6) && Math.abs(u.v) < 7); this.bust = slow && near ? this.bust + dt : Math.max(0, this.bust - dt * 2); g.hud.busting(this.bust / 3.2); if (this.bust > 3.2) g.busted();
   }
   drive(c, dt) {
-    const g = this.g, P = g.focus, d = Math.hypot(P.x - c.x, P.z - c.z); c.stun = Math.max(0, (c.stun ?? 0) - dt); c.think -= dt; if (c.think <= 0) { c.think = .4; if (c.sees || d < 26) c.path = null; else { const r = route(c.x, c.z, P.x, P.z); const [a, b] = r; c.path = b ? (Math.hypot(a[0] - c.x, a[1] - c.z) < 14 || (b[0] - a[0]) * (c.x - a[0]) + (b[1] - a[1]) * (c.z - a[1]) > 200 ? r.slice(1) : r) : null; } }
-    let tx = P.x + P.vx * clamp(d / 40, 0, .9), tz = P.z + P.vz * clamp(d / 40, 0, .9); if (c.path?.length) { [tx, tz] = c.path[0]; if (Math.hypot(tx - c.x, tz - c.z) < 9) c.path.shift(); }
+    const g = this.g, P = g.focus, d = Math.hypot(P.x - c.x, P.z - c.z); c.stun = Math.max(0, (c.stun ?? 0) - dt); c.think -= dt; if (c.think <= 0) { c.think = .4; if (c.sees || d < 26) c.path = null; else { const r = keepRight(route(c.x, c.z, P.x, P.z)); const [a, b] = r; c.path = b ? (Math.hypot(a[0] - c.x, a[1] - c.z) < 14 || (b[0] - a[0]) * (c.x - a[0]) + (b[1] - a[1]) * (c.z - a[1]) > 200 ? r.slice(1) : r) : null; } }
+    let tx = P.x + P.vx * clamp(d / 40, 0, .9), tz = P.z + P.vz * clamp(d / 40, 0, .9); if (c.path?.length) { [tx, tz] = c.path[0]; if (Math.hypot(tx - c.x, tz - c.z) < 11) c.path.shift(); }
     let ang = wrapAngle(Math.atan2(tx - c.x, tz - c.z) - c.yaw); let top = 24 + this.stars * 4 + (d > 60 ? 8 : 0); if (!g.driving && d < 12) top = 0; else if (d < 45 && P.speed < 5) top = Math.min(top, 1.5 + Math.max(0, d - 6) * .5); /* box in, do not ram, a stopped suspect */ let want = Math.abs(ang) > 1 ? 9 : Math.abs(ang) > .45 ? 15 : top; if (c.path?.length > 1 && Math.hypot(tx - c.x, tz - c.z) < 24) want = Math.min(want, 14);
     for (const o of g.traffic.near(c.x, c.z)) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z, f = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw), s = dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw); if (f > 0 && f < 14 && Math.abs(s) < 2.6) ang += (s > 0 ? -.5 : .5) * (1 - f / 14); }
     if (c.rev > 0) { c.rev -= dt; want = -7; ang = -ang; } else { c.stuck = Math.abs(c.v) < 1.2 && want > 3 ? c.stuck + dt : 0; if (c.stuck > 1.4) { c.rev = 1.2; c.stuck = 0; } }

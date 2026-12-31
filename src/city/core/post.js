@@ -7,7 +7,7 @@ const rt = (o = {}) => new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFil
 export class Post {
   constructor(renderer) {
     this.r = renderer; this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new Mesh(new PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.scene.add(this.quad);
-    this.main = rt({ depthBuffer: true }); this.down = [rt(), rt(), rt(), rt()]; this.up = [rt(), rt(), rt()]; this.bloom = true; this.scale = 1;
+    this.main = rt({ depthBuffer: true, samples: 4 }); this.down = [rt(), rt(), rt(), rt()]; this.up = [rt(), rt(), rt()]; this.bloom = true; this.scale = 1;
     this.mDown = mk({ t: { value: null }, px: { value: new Vector2() }, first: { value: 0 } }, `uniform sampler2D t; uniform vec2 px; uniform float first; varying vec2 vUv;
       vec3 s(vec2 o){ vec3 c=min(texture2D(t,vUv+o*px).rgb,vec3(24.)); if(first>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.85,2.4,l); } return c; }
       void main(){ gl_FragColor=vec4((s(vec2(-1.))+s(vec2(1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.)))*.25,1.); }`);
@@ -25,13 +25,16 @@ export class Post {
           vec3 A=.5*(g(vUv+dir*-.1667)+g(vUv+dir*.1667)),B=A*.5+.25*(g(vUv+dir*-.5)+g(vUv+dir*.5)); float lb=sqrt(L(B)); m=(lb<mn||lb>mx)?A:B; }
         else m=clamp(m+(m*4.-nw-ne-sw-se)*.07,0.,1.);
         if(speed>.02){ vec2 o=q*speed*.035*dot(q,q)*4.; m=mix(m,(g(vUv-o)+g(vUv-o*2.)+g(vUv-o*3.)+m)*.25,smoothstep(.05,.3,dot(q,q))); }
-        m=mix(vec3(L(m)),m,1.08*(1.-grey)); m=mix(m,m*m*(3.-2.*m),.22); m*=1.-dot(q,q)*.55; m=mix(m,vec3(.6,.02,.02),hurt*smoothstep(.1,.5,dot(q,q)));
+        m=mix(vec3(L(m)),m,1.02*(1.-grey)); m=pow(m,vec3(.93))*vec3(1.012,1.,.975); m*=1.-dot(q,q)*.28; m=mix(m,vec3(.6,.02,.02),hurt*smoothstep(.1,.5,dot(q,q)));
         m=mix(m*12.92,1.055*pow(m,vec3(.41666))-.055,step(.0031308,m)); gl_FragColor=vec4(m+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/255.,1.); }`);
   }
   resize(w, h) {
     this.w = w; this.h = h; const W = Math.max(2, Math.round(w * this.scale)), H = Math.max(2, Math.round(h * this.scale)); this.main.setSize(W, H);
     this.down.forEach((d, i) => d.setSize(Math.max(2, W >> i + 2), Math.max(2, H >> i + 2))); this.up.forEach((d, i) => d.setSize(Math.max(2, W >> i + 2), Math.max(2, H >> i + 2)));
   }
+  /** 4x multisampling; the final pass still smooths what is left with FXAA. */
+  get msaa() { return this.main.samples > 0; }
+  set msaa(on) { if (on === this.msaa) return; this.main.samples = on ? 4 : 0; this.main.dispose(); }
   setScale(s) { if (Math.abs(s - this.scale) > .01) { this.scale = s; this.resize(this.w, this.h); } }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.scene, this.cam); }
   render(scene, camera) {

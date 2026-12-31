@@ -50,17 +50,28 @@ export async function loadPack(url) {
 /* Emissive "kind" codes: 1 head 2 tail 3 amber 4 always 5 neon-at-night 6 lamp bulb 7 lit windows in dark texels 10-12 signal z r/y/g 13-15 signal x r/y/g 16 siren red 17 siren blue */
 export const TEX = { value: null }, DET = { value: null };
 const TEX_FP = 'precision highp sampler2DArray; uniform sampler2DArray uTex, uDet; flat varying vec4 vTl; varying vec2 vTu;';
+/* Fake car interior: the view ray is followed through the glass to two seats, a driver and the windows on the far side (car space, metres). */
+const CABIN = `float ell(vec3 o,vec3 d,vec3 c,vec3 r){ o=(o-c)/r; d/=r; float b=dot(o,d),a=dot(d,d),h=b*b-a*(dot(o,o)-1.); return h<0.?1e9:(-b-sqrt(h))/a; }
+  vec4 cabin(vec3 p,vec3 d,float hy,float hz,float drv){ vec3 col=vec3(.012); float t=1e9,k,lit=0.; vec3 w=(sign(d)*vec3(.78,9.,1.6)-(p-vec3(0.,0.,hz-.3)))/(d+sign(d)*1e-4); float tx=min(abs(w.x),abs(w.z)); float ey=p.y+d.y*tx-hy; float open=smoothstep(-.24,-.18,ey)*smoothstep(.3,.24,ey); col=mix(vec3(.016,.015,.014),vec3(.14,.155,.165),open); lit=open;
+    for(int i=0;i<2;i++){ float x=i==0?.37:-.37; k=ell(p,d,vec3(x,hy-.02,hz-.24),vec3(.13,.11,.06)); if(k>0.&&k<t){ t=k; col=vec3(.028,.026,.025); lit=0.; } k=ell(p,d,vec3(x,hy-.5,hz-.26),vec3(.25,.4,.1)); if(k>0.&&k<t){ t=k; col=vec3(.03,.028,.027); lit=0.; } }
+    if(drv>.5){ k=ell(p,d,vec3(.37,hy,hz),vec3(.088,.125,.105)); if(k>0.&&k<t){ t=k; vec3 q=p+d*k; col=q.y>hy+.045||q.z<hz-.03?vec3(.022,.015,.01):vec3(.17,.1,.07); lit=.3; } k=ell(p,d,vec3(.37,hy-.42,hz-.05),vec3(.23,.29,.14)); if(k>0.&&k<t){ t=k; col=vec3(.07,.085,.11); lit=.3; } }
+    return vec4(col,lit); }`;
 export function objectMaterial(extra = {}) {
   return cityMaterial(new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1 }), {
     key: extra.key ?? 'object', uniforms: { uTex: TEX, uDet: DET, ...extra.uniforms },
-    vp: `attribute vec4 aCol,aPbr,iPaint,iFx,aTex; flat varying vec4 vTl; varying vec2 vTu; varying vec4 vC,vM; varying vec4 vFx; varying vec3 vP; ${extra.vp ?? ''}`,
-    begin: `vC=aCol; vC.rgb*=vC.rgb; vC.rgb=mix(vC.rgb,vC.rgb*iPaint.rgb,aCol.a); vM=vec4(aPbr.xy/255.,aPbr.z,aCol.a); vFx=iFx; vP=position; vTu=aTex.xy*(8./32767.); vTl=aTex; ${extra.begin ?? ''}`,
-    fp: `${TEX_FP} varying vec4 vC,vM; varying vec4 vFx; varying vec3 vP; uniform vec4 uSignal; uniform float uSiren; ${extra.fp ?? ''}`,
+    vp: `attribute vec4 aCol,aPbr,iPaint,iFx,aTex; flat varying vec4 vTl; varying vec2 vTu; varying vec4 vC,vM; varying vec4 vFx; varying vec3 vP; varying vec3 vLP; flat varying vec3 vLC; flat varying float vDrv; flat varying vec3 vPt; ${extra.vp ?? ''}`,
+    begin: `vC=aCol; vC.rgb*=vC.rgb; vC.rgb=mix(vC.rgb,vC.rgb*iPaint.rgb,aCol.a); vM=vec4(aPbr.xy/255.,aPbr.z,aCol.a); vFx=iFx; vP=position; vTu=aTex.xy*(8./32767.); vTl=aTex; vDrv=iPaint.w; vPt=iPaint.rgb; vLP=position; vLC=vec3(0.);
+#ifdef USE_INSTANCING
+ if(aPbr.z>8.5&&aPbr.z<9.5){ mat3 I3=mat3(instanceMatrix); float is=length(I3[0]); vLP=position*is; vLC=transpose(I3)*(cameraPosition-instanceMatrix[3].xyz)/is; }
+#endif
+ ${extra.begin ?? ''}`,
+    fp: `${TEX_FP} varying vec4 vC,vM; varying vec4 vFx; varying vec3 vP; varying vec3 vLP; flat varying vec3 vLC; flat varying float vDrv; flat varying vec3 vPt; ${CABIN} uniform vec4 uSignal; uniform float uSiren; ${extra.fp ?? ''}`,
     surface: `diffuseColor.rgb=vC.rgb; float lum_=1.; vec3 det_=vec3(.5,.5,1.); float detK=0.; vec2 tDx=dFdx(vTu), tDy=dFdy(vTu); if(vTl.z>.5){ vec4 tx=texture(uTex,vec3(vTu,vTl.z-1.)); ${extra.masked ? 'if(tx.a<.5) discard;' : 'tx.rgb=mix(vec3(.42),tx.rgb,tx.a);'} lum_=dot(tx.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=tx.rgb; } roughnessFactor=vM.x; metalnessFactor=vM.y; if(vTl.z>.5){ detK=smoothstep(70.,35.,length(vViewPosition)); if(detK>0.){ det_=textureGrad(uDet,vec3(vTu,vTl.z-1.),tDx,tDy).rgb; roughnessFactor*=mix(1.,det_.b,detK); } } roughnessFactor=mix(roughnessFactor,roughnessFactor*.6,uWet*step(.5,vWN.y));
       int kd=int(vM.z+.5); if(kd>0){ vec3 b=diffuseColor.rgb;
         if(kd==1) glow_=vec3(1.,.95,.85)*(vFx.y*5.+.25); else if(kd==2) glow_=vec3(1.,.03,.03)*(vFx.x*6.+vFx.y*1.2+.06); else if(kd==3) glow_=vec3(1.,.4,.02)*(.06+vFx.w*4.*step(.5,fract(uTime*1.5)));
         else if(kd==4) glow_=b*2.; else if(kd==5) glow_=b*uNight*2.4; else if(kd==6) glow_=vec3(1.,.74,.42)*uNight*9.; else if(kd==7){ float w=smoothstep(.075,.02,lum_)*step(abs(vWN.y),.5); vec2 id=floor(vec2(vW.x+vW.z,vW.y-.4)/vec2(3.1,3.5)); float r=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); roughnessFactor=mix(roughnessFactor,.12,w); glow_=mix(vec3(1.,.62,.3),vec3(.75,.88,1.),step(.7,fract(r*31.)))*w*step(r,.42)*(.35+r)*uNight; }
         else if(kd==8){ float w=smoothstep(.34,.14,lum_)*step(abs(vWN.y),.5); vec2 id=floor(vec2(vW.x+vW.z,vW.y-.4)/vec2(3.3,3.6)); float r=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); roughnessFactor=mix(roughnessFactor,.1,w); metalnessFactor=mix(metalnessFactor,.55,w); diffuseColor.rgb*=1.+w*.5; glow_=mix(vec3(1.,.66,.36),vec3(.75,.88,1.),step(.6,fract(r*31.)))*w*step(r,.3)*(.3+r)*.8*uNight; }
+        else if(kd==9){ vec4 cb=cabin(vLP,normalize(vLP-vLC),vM.y*1.5,vM.x*5.-2.5,vDrv); diffuseColor.rgb=cb.rgb; roughnessFactor=.05; metalnessFactor=0.; glow_=cb.rgb*cb.a*.35*(1.-uNight); }
         else if(kd==16) glow_=vec3(1.,.02,.02)*vFx.z*12.*step(.5,fract(uTime*2.7)); else if(kd==17) glow_=vec3(.05,.15,1.)*vFx.z*14.*step(.5,fract(uTime*2.7+.5));
         else if(kd>=10){ diffuseColor.rgb*=.22; int k=kd-10; float ax=k>2?uSignal.w:uSignal.z; if(k>2)k-=3; glow_=b*(int(ax+.5)==k?6.:.04); } }
       ${extra.surface ?? ''}`,

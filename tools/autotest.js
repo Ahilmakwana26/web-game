@@ -1,10 +1,10 @@
 // dev helper: import('/tools/autotest.js') after starting the game. Drives real routes with the real physics, no drawing.
 import { ROADS, PIER, groundHeight, roadAt, coast } from '/src/city/world/plan.js';
-import { route } from '/src/city/play/traffic.js';
+import { route, keepRight } from '/src/city/play/traffic.js';
 import { JOBS } from '/src/city/play/missions.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), g = window.game;
 const quiet = f => { const r = g.post.render; g.post.render = () => {}; try { return f(); } finally { g.post.render = r; g.input.k.clear(); } };
-export const clearRoad = () => { g.police.clear(); for (const c of [...g.traffic.cars]) if (c.mode !== 'held' && c.mode !== 'parked') g.traffic.remove(c); };
+export const clearRoad = () => { g.police.clear(); g.traffic.count = 0; for (const c of [...g.traffic.cars]) if (c.mode !== 'held' && c.mode !== 'parked') g.traffic.remove(c); };
 /** Follow points with the keyboard; returns what happened. */
 export function follow(pts, { vmax = 22, limit = 120, near = 7, stop = () => false } = {}) {
   const c = g.car; let i = 0, t = 0, hits = 0, maxOff = 0, air = 0, stuck = 0, low = 1e9, dmg0 = c.health, where = [], k = g.input.k;
@@ -20,11 +20,12 @@ export function follow(pts, { vmax = 22, limit = 120, near = 7, stop = () => fal
 const put = (x, z, tx, tz) => { g.toOwn?.(); g.own.place(x, z, Math.atan2(tx - x, tz - z)); g.health = 100; };
 export const roads = () => quiet(() => ROADS.map(({ pts, hw }, i) => { clearRoad(); const L = pts.filter((_, k) => k % 3 === 0).map(p => [p[0], p[2]]); const one = l => { put(...l[0], ...l[2]); return follow(l.slice(2), { limit: 150 }); }; return { road: i, up: one(L), down: one(L.slice().reverse()) }; }));
 export const pier = () => quiet(() => { clearRoad(); const x0 = PIER.x0 + 25; put(x0, PIER.z, x0 - 9, PIER.z); const out = follow([[PIER.x0 - 60, 0], [PIER.x1 + 5, 0], [PIER.end + 14, 0]].map(([x, z]) => [x, z + PIER.z]), { vmax: 14 }); put(PIER.x0 - 60, PIER.z, PIER.x0 - 60, PIER.z + 9); follow([[PIER.x0 - 60, PIER.z + 60]], { limit: 6 }); return { out, railSide: [g.car.pos.x | 0, +g.car.pos.y.toFixed(1), +g.car.pos.z.toFixed(1)] }; });
-export const water = () => quiet(() => [[-380, 120, -640, 120], [60, 380, 60, 640], [PIER.x0 - 30, 40, PIER.x0 - 220, 60]].map(([x, z, a, b]) => { clearRoad(); put(x, z, a, b); const r = follow([[a, b]], { limit: 25 }); return { from: [x, z], end: r.pos, state: r.state, coast: +coast(g.car.pos.x, g.car.pos.z).toFixed(0) }; }));
+export const water = () => quiet(() => [[-416, 120, -690, 120], [60, 416, 60, 690], [PIER.x0 - 30, 40, PIER.x0 - 220, 60]].map(([x, z, a, b]) => { clearRoad(); put(x, z, a, b); const r = follow([[a, b]], { limit: 25 }); return { from: [x, z], end: r.pos, state: r.state, coast: +coast(g.car.pos.x, g.car.pos.z).toFixed(0) }; }));
 export const jobs = (ids = JOBS.map(j => j.id)) => quiet(() => JOBS.filter(j => ids.includes(j.id)).map(j => {
   if (j.type === 'heat') { const c0 = g.save.cash; g.missions.start(j); const s = g.police.stars; g.police.clear(); g.missions.evaded(); return { id: j.id, stars: s, paid: g.save.cash - c0 }; }
-  clearRoad(); const m = g.missions, cash = g.save.cash; put(j.at[0], j.at[1], j.at[0], j.at[1] - 9); let from = j.at, pts = [];
-  for (const p of j.path) { if (Math.abs(p[0]) > 340 || Math.abs(p[1]) > 340) { const [h, , s] = ROADS, e = [h.pts[0][0], h.pts[0][2]]; pts.push(...route(...from, ...e)); const far = q => Math.hypot(q[0] - s.pts[0][0], q[2] - s.pts[0][2]); let b = h.pts.reduce((a, q, k) => far(q) < far(h.pts[a]) ? k : a, 0); pts.push(...h.pts.slice(0, b).filter((_, k) => k % 3 === 0).map(q => [q[0], q[2]]), ...s.pts.filter((_, k) => k % 3 === 0).map(q => [q[0], q[2]]), p); } else pts.push(...route(...from, ...p)); from = p; }
+  clearRoad(); const m = g.missions, cash = g.save.cash; put(j.at[0], j.at[1], j.at[0], j.at[1] - 9); let from = j.at, pts = [], raw = [];
+  for (const p of j.path) { if (Math.abs(p[0]) > 372 || Math.abs(p[1]) > 372) { const [h, , s] = ROADS, e = [h.pts[0][0], h.pts[0][2]]; pts.push(...keepRight(route(...from, ...e))); const far = q => Math.hypot(q[0] - s.pts[0][0], q[2] - s.pts[0][2]); let b = h.pts.reduce((a, q, k) => far(q) < far(h.pts[a]) ? k : a, 0); pts.push(...h.pts.slice(0, b).filter((_, k) => k % 3 === 0).map(q => [q[0], q[2]]), ...s.pts.filter((_, k) => k % 3 === 0).map(q => [q[0], q[2]]), p); } else { const r = route(...from, ...p); raw.push(...(raw.length ? r.slice(1) : r)); } from = p; }
+  if (raw.length) pts.push(...keepRight(raw)); // the whole path at once, so corners between checkpoints stay in lane
   m.start(j); const r = follow(pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1), { vmax: 27, limit: j.time + 5, near: 8, stop: () => !m.job }); return { id: j.id, ...r, paid: g.save.cash - cash, limit: j.time };
 }));
 

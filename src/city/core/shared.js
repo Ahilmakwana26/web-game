@@ -1,9 +1,11 @@
 import { ShaderChunk, Vector2, Vector3, Vector4, Color } from 'three';
 
 /** World layout constants. +x east, +z south (ocean), y up. */
-export const PITCH = 84, BLOCKS = 8, ROAD_W = 14, WALK_W = 4, KERB = .15;
-export const HALF = PITCH * BLOCKS / 2;              // 336: outermost road centre lines
-export const EDGE = HALF + ROAD_W / 2;               // 343: end of asphalt
+export const PITCH = 92, BLOCKS = 8, ROAD_W = 22, WALK_W = 4, KERB = .15, RW = ROAD_W / 2;
+/** Lane centres from the road centre line, half width of the planted median, and which streets are boulevards (line numbers). */
+export const LANES = [2.6, 5.9], MEDIAN = 1.2, MEDIAN_END = 17.5, AVE_X = [4], AVE_Z = [1, 5];
+export const HALF = PITCH * BLOCKS / 2;              // 368: outermost road centre lines
+export const EDGE = HALF + ROAD_W / 2;               // 379: end of asphalt
 export const REGION = 768;                           // side of the square covered by baked light
 export const roadLine = i => i * PITCH - HALF;
 export const blockCentre = i => roadLine(i) + PITCH / 2;
@@ -36,7 +38,7 @@ vec4 cityLamp(vec3 p, vec3 n){
   if(uv.x<.002||uv.y<.002||uv.x>.998||uv.y>.998) return vec4(0.,0.,0.,1.);
   vec4 t=texture2D(uLamp,uv);
   float up=max(0.,p.y-1.5);
-  return vec4(t.rgb*uNight*exp(-up*.16)*(n.y>.5?1.:.62), mix(t.a,1.,smoothstep(0.,38.,p.y)));
+  return vec4(t.rgb*uNight*exp(-up*.16)*(n.y>.5?1.:.62), mix(.3+.7*t.a,1.,smoothstep(0.,38.,p.y)));
 }
 // Headlights of the player car (analytic twin cone) + neon underglow (distance to the car footprint).
 vec3 carLight(vec3 p, vec3 n){

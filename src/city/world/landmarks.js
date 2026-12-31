@@ -1,5 +1,5 @@
 import { Matrix4, Vector3, Box3, DoubleSide } from 'three';
-import { Impostor } from './impostor.js';
+import { Impostor, REPAINT } from './impostor.js';
 import { Scatter, Batch, objectMaterial, TEX } from '../core/geo.js';
 import { groundHeight as heightOf } from './plan.js';
 
@@ -9,7 +9,7 @@ const lodModel = (pack, name) => pack[name].lods.map(l => ({ ...l, min: pack[nam
 /** Downloaded buildings, the gas station and the turning ferris wheel. */
 export class Landmarks {
   constructor(plan, pack, scene, renderer) {
-    this.mat = objectMaterial({ key: 'sets', masked: true, surface: 'diffuseColor.rgb=min(diffuseColor.rgb*1.7,vec3(.9)); if(vFx.w>.8) glow_*=.55*pow(.5+.5*cos(6.283*(length(vP.xy)*.9-uTime*.22+vec3(0.,.36,.68))),vec3(1.6)); else if(vFx.w>.3) glow_*=.22;' }); this.mat.side = DoubleSide; this.sets = []; this.time = 0;
+    this.mat = objectMaterial({ key: 'sets', masked: true, fp: REPAINT, surface: 'if(vDrv>.01&&vM.w>.5){ diffuseColor.rgb=repaint(diffuseColor.rgb/max(vPt,vec3(.05)),vec4(vPt,vDrv)); } diffuseColor.rgb=min(diffuseColor.rgb*1.7,vec3(.9)); if(vFx.w>.8) glow_*=.55*pow(.5+.5*cos(6.283*(length(vP.xy)*.9-uTime*.22+vec3(0.,.36,.68))),vec3(1.6)); else if(vFx.w>.3) glow_*=.22;' }); this.mat.side = DoubleSide; this.sets = []; this.time = 0;
     for (const [name, items] of Object.entries(plan.sets)) { const l = lodModel(pack, name); this.sets.push(new Scatter(l.map((model, i) => ({ model, dist: pack[name].dist?.[i] ?? (i === l.length - 1 ? 1300 : 90) })), this.mat, items, scene, false, true)); if (pack[name].far) this.sets[this.sets.length - 1].imp = new Impostor(renderer, l[0], { map: TEX.value, cap: items.length, scene, house: true }); const m = l[0]; for (const it of items) { const q = Math.abs(Math.sin(it.rot)) > .5, r = [0, 2].map(k => Math.max(-m.min[k], m.max[k])), [rx, rz] = q ? [r[1], r[0]] : r; it.box = new Box3(new Vector3(it.x - rx, it.y - .5, it.z - rz), new Vector3(it.x + rx, it.y + m.max[1] + .5, it.z + rz)); } }
     const F = plan.ferris; if (F) {
       F.y = heightOf(F.x, F.z) - .25; const base = lodModel(pack, 'ferris_base'), wheel = lodModel(pack, 'ferris_wheel'), cab = lodModel(pack, 'ferris_cabin'); this.F = F; F.axle = pack.ferris_base.axle; F.hang = pack.ferris_wheel.hang;

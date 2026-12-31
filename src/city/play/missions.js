@@ -1,18 +1,19 @@
 import { Mesh, CylinderGeometry, ShaderMaterial, AdditiveBlending, Color, DoubleSide } from 'three';
-import { roadLine, KERB, U } from '../core/shared.js';
-import { groundHeight } from '../world/plan.js';
+import { roadLine, KERB, U, LANES, HALF } from '../core/shared.js';
+import { groundHeight, warp } from '../world/plan.js';
 import { route } from './traffic.js';
 
 const N = (i, j) => [roadLine(i), roadLine(j)];
 export const JOBS = [
-  { id: 'sprint', type: 'race', name: 'Downtown Sprint', at: [roadLine(4) + 2, 21], text: 'Hit every checkpoint before the clock runs out.', pay: 1800, time: 62, path: [N(4, 3), N(4, 2), N(3, 2), N(3, 4), N(5, 4), N(5, 6), N(4, 6), N(4, 5)] },
-  { id: 'coast', type: 'race', name: 'Coastline Run', at: [roadLine(1) + 40, roadLine(8) - 2], text: 'Flat out along the beach road and back through town.', pay: 2600, time: 86, path: [N(3, 8), N(5, 8), N(7, 8), N(8, 7), N(8, 5), N(6, 5), N(6, 7), N(4, 7), N(2, 7), N(1, 8)] },
-  { id: 'courier', type: 'drop', name: 'Fragile Courier', at: [roadLine(2) + 2, roadLine(5) + 40], text: 'Deliver the parcel. Every hard hit costs you.', pay: 2200, time: 58, path: [N(7, 1)] },
-  { id: 'hills', type: 'drop', name: 'Hillside Hand-off', at: [roadLine(6) + 2, roadLine(1) + 40], text: 'Drive the package up the canyon road to the lookout behind the sign.', pay: 3200, time: 85, path: [[-104, -556]] },
-  { id: 'heat', type: 'heat', name: 'Shake the Heat', at: [roadLine(3) + 40, roadLine(6) - 2], text: 'Three stars, no rules. Lose the police.', pay: 4000 },
+  { id: 'sprint', type: 'race', name: 'Downtown Sprint', at: [roadLine(4) + LANES[1], 23], text: 'Hit every checkpoint before the clock runs out.', pay: 1800, time: 68, path: [N(4, 3), N(4, 2), N(3, 2), N(3, 4), N(5, 4), N(5, 6), N(4, 6), N(4, 5)] },
+  { id: 'coast', type: 'race', name: 'Coastline Run', at: [roadLine(1) + 46, roadLine(8) - LANES[1]], text: 'Flat out along the beach road and back through town.', pay: 2600, time: 95, path: [N(3, 8), N(5, 8), N(7, 8), N(8, 7), N(8, 5), N(6, 5), N(6, 7), N(4, 7), N(2, 7), N(1, 8)] },
+  { id: 'courier', type: 'drop', name: 'Fragile Courier', at: [roadLine(2) + LANES[1], roadLine(5) + 46], text: 'Deliver the parcel. Every hard hit costs you.', pay: 2200, time: 64, path: [N(7, 1)] },
+  { id: 'hills', type: 'drop', name: 'Hillside Hand-off', at: [roadLine(6) + LANES[1], roadLine(1) + 46], text: 'Drive the package up the canyon road to the lookout behind the sign.', pay: 3200, time: 93, path: [warp([-104, -556])] },
+  { id: 'freight', type: 'drop', name: 'Dockside Pickup', at: [roadLine(6), HALF + 72], text: 'Collect a crate from the quay and get it uptown in one piece.', pay: 2800, time: 78, path: [N(3, 1)] },
+  { id: 'heat', type: 'heat', name: 'Shake the Heat', at: [roadLine(3) + 46, roadLine(6) - LANES[1]], text: 'Three stars, no rules. Lose the police.', pay: 4000 },
 ];
 /** Glowing marker column. */
-function beam(scene, color, r = 3.2, h = 5) { const m = new Mesh(new CylinderGeometry(r, r, h, 40, 1, true).translate(0, h / 2, 0), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { c: { value: new Color(color) }, t: U.uTime }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 c; uniform float t; varying vec2 v; void main(){ float a=pow(1.-v.y,2.2)*(.75+.25*sin(v.y*26.-t*4.)); a+=smoothstep(.06,.0,v.y)*1.6; gl_FragColor=vec4(c*a*1.5,1.); }' })); m.renderOrder = 30; scene.add(m); return m; }
+function beam(scene, color, r = 3.2, h = 5) { const m = new Mesh(new CylinderGeometry(r, r, h, 40, 1, true).translate(0, h / 2, 0), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { c: { value: new Color(color) }, t: U.uTime }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 c; uniform float t; varying vec2 v; void main(){ float a=pow(clamp(1.-v.y,0.,1.),2.2)*(.75+.25*sin(v.y*26.-t*4.)); a+=smoothstep(.06,.0,v.y)*1.6; gl_FragColor=vec4(c*a*1.1,1.); }' })); m.renderOrder = 30; scene.add(m); return m; }
 export class Missions {
   constructor(game) { this.g = game; this.marks = JOBS.map(j => { const b = beam(game.scene, j.type === 'heat' ? '#ff3355' : j.type === 'drop' ? '#33ddff' : '#ffc233'); b.position.set(j.at[0], groundHeight(...j.at), j.at[1]); return { j, b }; }); this.next = beam(game.scene, '#ffd23a', 5.5, 9); this.after = beam(game.scene, '#8a6a10', 4, 4); this.next.visible = this.after.visible = false; this.job = null; this.route = []; this.waypoint = null; this.rt = 0; }
   get target() { return this.job?.path ? this.job.path[this.i] : this.waypoint; }

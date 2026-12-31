@@ -21,6 +21,7 @@ CFG = {
     'motelrow': dict(size=('x', 52), bake=1, tris=3400, turn='back', drop=r'DoorKnobs|Asphalt|Concrete_Color'),
     'laloft': dict(size=('z', 38), tris=4600, turn='centre'), 'wamu': dict(size=('x', 60), tris=1200, drop=r'Ground'),
     'banktower': dict(size=('z', 190), tris=1500), 'midrise': dict(size=('z', 78), tris=1900), 'slab': dict(size=('z', 56), tris=1450),
+    'brickshop': dict(size=('x', 24), spin=-90, bake=1, tris=3500), 'cornershop': dict(size=('x', 15), bake=1, tris=3500), 'delirow': dict(size=('x', 22), spin=180, bake=1, tris=5000), 'hirise': dict(size=('z', 70), bake=1, tris=3500),
     'liquor': dict(size=('x', 17), tris=1100), 'firehouse': dict(size=('x', 34), tris=3800),
 }
 # the skyline set: one shared sheet for 22 towers, so every tower we use gets its own atlas

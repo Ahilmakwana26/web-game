@@ -34,17 +34,31 @@ export const SPECS = {
   truck: { name: 'LCT 3000', mass: 3600, power: 240, top: 34, grip: .98, steer: .6, hz: 1.4, drive: 1, cyl: 6 },
   muscle: { name: 'Phoenix 455', mass: 1600, power: 400, top: 64, grip: 1.2, steer: .6, hz: 1.6, drive: 1, cyl: 8 },
   tuner: { name: 'JDM Sport', mass: 1480, power: 410, top: 68, grip: 1.38, steer: .6, hz: 1.9, drive: .55, cyl: 6 },
-  cheetah: { name: 'Cheetah', mass: 1500, power: 440, top: 74, grip: 1.4, steer: .58, hz: 1.9, drive: .85, cyl: 8 },
+  cheetah: { name: 'Tornado V8', mass: 1500, power: 440, top: 74, grip: 1.4, steer: .58, hz: 1.9, drive: .85, cyl: 8 },
   super: { name: 'Saba V12', mass: 1450, power: 540, top: 82, grip: 1.46, steer: .58, hz: 2.0, drive: .8, cyl: 8 },
   duke: { name: 'Duke 69', mass: 1680, power: 390, top: 62, grip: 1.18, steer: .6, hz: 1.55, drive: 1, cyl: 8 },
   wagon: { name: 'Estate Wagon', mass: 1700, power: 170, top: 46, grip: 1.04, steer: .6, hz: 1.35, drive: .9, cyl: 6 },
   eighty: { name: 'Marquis 80', mass: 1720, power: 185, top: 47, grip: 1.04, steer: .6, hz: 1.3, drive: .9, cyl: 8 },
   elcamo: { name: 'El Camo', mass: 1600, power: 290, top: 55, grip: 1.1, steer: .6, hz: 1.5, drive: 1, cyl: 8 },
   boxtruck: { name: 'LCT Box', mass: 3900, power: 240, top: 33, grip: .97, steer: .6, hz: 1.35, drive: 1, cyl: 6 },
+  stinger: { name: 'Mistral S', mass: 1280, power: 270, top: 63, grip: 1.36, steer: .6, hz: 1.9, drive: 1, cyl: 6 },
+  lasley: { name: 'Pip 67', mass: 680, power: 72, top: 38, grip: 1.2, steer: .72, hz: 2.0, drive: 0 },
+  duntov: { name: 'Marlin 57', mass: 1300, power: 250, top: 56, grip: 1.08, steer: .6, hz: 1.45, drive: 1, cyl: 8 },
+  tozzo: { name: 'Hoshi RS', mass: 1390, power: 310, top: 62, grip: 1.34, steer: .62, hz: 1.95, drive: 1, cyl: 6 },
+  riverside: { name: 'Regent 88', mass: 1450, power: 140, top: 44, grip: 1.02, steer: .6, hz: 1.3, drive: 0, cyl: 6 },
+  bokaroo: { name: 'Dune 67', mass: 1650, power: 190, top: 41, grip: 1.08, steer: .64, hz: 1.45, drive: .5, cyl: 6 },
+  armored: { name: 'Vaultline Carrier', mass: 5200, power: 340, top: 36, grip: .98, steer: .58, hz: 1.35, drive: 1, cyl: 8 },
+  towtruck: { name: 'Harbor Tow', mass: 3300, power: 330, top: 40, grip: 1.02, steer: .6, hz: 1.4, drive: 1, cyl: 8 },
+  rancher: { name: 'Mesa 50 Custom', mass: 1850, power: 310, top: 50, grip: 1.1, steer: .6, hz: 1.4, drive: .6, cyl: 8 },
+  hotrod: { name: 'Rattler 33', mass: 1050, power: 380, top: 60, grip: 1.16, steer: .58, hz: 1.7, drive: 1, cyl: 8 },
+  doutrive: { name: 'Coyote 78', mass: 1550, power: 210, top: 49, grip: 1.06, steer: .6, hz: 1.4, drive: 1, cyl: 8 },
+  carter: { name: 'Belmont 98', mass: 1780, power: 280, top: 56, grip: 1.1, steer: .58, hz: 1.4, drive: 0, cyl: 8 },
+  exterminator: { name: 'Brazen R', mass: 1520, power: 400, top: 67, grip: 1.32, steer: .6, hz: 1.8, drive: 1, cyl: 8 },
+  tiara: { name: 'Hoshi 83', mass: 970, power: 150, top: 51, grip: 1.24, steer: .66, hz: 1.85, drive: 1 },
   bus: { name: 'Metro Bus', mass: 6500, power: 420, top: 30, grip: .95, steer: .6, hz: 1.2, half: [1.38, 3.4], h: 2.8, drive: 1, cz: 1.8, cyl: 6 },
 };
 /** Cars the player can own, with their showroom price. */
-export const SHOWROOM = { sport: 0, compact: 5000, elcamo: 11000, duke: 14500, offroad: 16000, muscle: 19000, tuner: 26000, cheetah: 48000, super: 75000 };
+export const SHOWROOM = { sport: 0, compact: 5000, lasley: 6500, tiara: 9000, elcamo: 11000, bokaroo: 13000, duke: 14500, offroad: 16000, rancher: 17500, muscle: 19000, hotrod: 24000, tuner: 26000, tozzo: 28000, duntov: 34000, exterminator: 38000, stinger: 43000, cheetah: 48000, super: 75000 };
 export function vehicleModels(pack) {
   const out = {}, def = (name, lods, wheels, h) => { const s = SPECS[name]; s.hub = h; s.cyl ??= 4; out[name] = { lods, wheels, hub: h, spec: s, dist: [24, 70, 420] }; }, lodOf = p => p.lods.map(l => ({ ...l, min: p.min, max: p.max }));
   def('sport', lodOf(pack.sport), pack.sport_wheel.lods.slice(0, 2), pack.sport.hub); def('bus', lodOf(pack.bus), null, hub(1.1, .45, 3.4, .1));
