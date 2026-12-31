@@ -90,7 +90,7 @@ export function cityMaterial(mat, h = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${h.bump ?? ''}\nvec3 wN_=normalize((vec4(normal,0.)*viewMatrix).xyz);\nfloat cSun=citySun(vW,normalize(vWN)); vec4 cLamp=cityLamp(vW,normalize(vWN)); cLamp.a*=aoMul;`)
       .replace('#include <emissivemap_fragment>', `${h.glow ?? ''}\ntotalEmissiveRadiance+=glow_;`)
       .replace('#include <lights_fragment_begin>', `${LIGHTS}\nirradiance+=(cLamp.rgb+carLight(vW,wN_))*3.14159;`)
-      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\niblIrradiance*=cLamp.a; radiance*=mix(.35,1.,cLamp.a);`);
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\niblIrradiance*=cLamp.a; radiance*=mix(.35,1.,cLamp.a)*${h.env ?? '1.'};`);
     h.done?.(s);
   };
   mat.customProgramCacheKey = () => h.key ?? mat.uuid;

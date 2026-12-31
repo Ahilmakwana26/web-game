@@ -6,11 +6,39 @@
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
   "license": "CC Attribution"
  },
+ "banktower": {
+  "title": "US Bank Tower",
+  "author": "Mitya Petrov",
+  "url": "https://sketchfab.com/3d-models/us-bank-tower-82227908aa5c446395c4b9847284da4a",
+  "authorUrl": "https://sketchfab.com/mitya-petrov",
+  "license": "CC Attribution"
+ },
+ "boxtruck": {
+  "title": "LCT 3000 '95 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "url": "https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa",
+  "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
  "brownstone": {
   "title": "Brownstone Building Set - Low poly model",
   "author": "Daniel Zhabotinsky",
   "url": "https://sketchfab.com/3d-models/brownstone-building-set-low-poly-model-b15e6344acd844eabc823e1cc8332574",
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "bungalow": {
+  "title": "California bungalow, exterior",
+  "author": "kelp.strewn",
+  "url": "https://sketchfab.com/3d-models/california-bungalow-exterior-9253163a82664090972e58f2a52425d2",
+  "authorUrl": "https://sketchfab.com/kelp.strewn",
+  "license": "CC Attribution"
+ },
+ "carla": {
+  "title": "Carla Rigged 001 - Rigged 3D Business Women",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5",
+  "authorUrl": "https://sketchfab.com/renderpeople",
   "license": "CC Attribution"
  },
  "cheetah": {
@@ -20,11 +48,25 @@
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
   "license": "CC Attribution"
  },
+ "claudia": {
+  "title": "Claudia Rigged 002 - 3D Rigged Business Women",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/claudia-rigged-002-3d-rigged-business-women-c659bd0accab47c6bbe390cf822a2b92",
+  "authorUrl": "https://sketchfab.com/renderpeople",
+  "license": "CC Attribution"
+ },
  "compact": {
   "title": "Compact '07 - Low poly model",
   "author": "Daniel Zhabotinsky",
   "url": "https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686",
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "container": {
+  "title": "Classic Shipping Container (Free/Gameready)",
+  "author": "Sebastian Webster",
+  "url": "https://sketchfab.com/3d-models/classic-shipping-container-freegameready-772f4be391a245f699c54e6cf157c58d",
+  "authorUrl": "https://sketchfab.com/Sebastian.Hamish.Webster",
   "license": "CC Attribution"
  },
  "cop": {
@@ -34,11 +76,74 @@
   "authorUrl": "https://sketchfab.com/ustoopia",
   "license": "CC Attribution"
  },
+ "cypress": {
+  "title": "Cypress tree",
+  "author": "ElectroNick",
+  "url": "https://sketchfab.com/3d-models/cypress-tree-249d8cb553a8469e9d645713f8e96ed1",
+  "authorUrl": "https://sketchfab.com/ElectroNick",
+  "license": "CC Attribution"
+ },
+ "dealer": {
+  "title": "Gangster Dealer Musculo",
+  "author": "EntropyNine",
+  "url": "https://sketchfab.com/3d-models/gangster-dealer-musculo-1eed0758ec3d45a7ae5613db8b59eb7b",
+  "authorUrl": "https://sketchfab.com/entropy9ine",
+  "license": "CC Attribution"
+ },
  "downtown": {
   "title": "Downtown Buildings Set - Low Poly model",
   "author": "Daniel Zhabotinsky",
   "url": "https://sketchfab.com/3d-models/downtown-buildings-set-low-poly-model-7378e7fb9c914c39880d9913a6f4e1d6",
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "duke": {
+  "title": "Duke '69 - Low Poly Model",
+  "author": "Daniel Zhabotinsky",
+  "url": "https://sketchfab.com/3d-models/duke-69-low-poly-model-46fed79f600c4fc69e060991f9e3e4f9",
+  "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "dumpster": {
+  "title": "Low Poly | Dumpsters",
+  "author": "Anna Denisova",
+  "url": "https://sketchfab.com/3d-models/low-poly-dumpsters-b9ec48bea3544743a72590a979c68a63",
+  "authorUrl": "https://sketchfab.com/Den1121",
+  "license": "CC Attribution"
+ },
+ "eighty": {
+  "title": "Negotiator '80 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "url": "https://sketchfab.com/3d-models/negotiator-80-low-poly-model-892b2684fb37442299bfad9222cf331c",
+  "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "elcamo": {
+  "title": "El Alamo '78 - Low Poly model",
+  "author": "Daniel Zhabotinsky",
+  "url": "https://sketchfab.com/3d-models/el-alamo-78-low-poly-model-41b3a5c0bc534817b3311c3736c403e6",
+  "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "eric": {
+  "title": "Eric Rigged 001 - Rigged 3D Business Man",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f",
+  "authorUrl": "https://sketchfab.com/renderpeople",
+  "license": "CC Attribution"
+ },
+ "estate": {
+  "title": "Mansion 1",
+  "author": "aitortilla01",
+  "url": "https://sketchfab.com/3d-models/mansion-1-c68044a625e9429f9ca6c11fc1756037",
+  "authorUrl": "https://sketchfab.com/aitortilla01",
+  "license": "CC Attribution"
+ },
+ "farmhouse": {
+  "title": "American House",
+  "author": "AleixoAlonso",
+  "url": "https://sketchfab.com/3d-models/american-house-798ffaeadacf4e08a2665785422fb45d",
+  "authorUrl": "https://sketchfab.com/AleixoAlonso",
   "license": "CC Attribution"
  },
  "ferris": {
@@ -48,11 +153,25 @@
   "authorUrl": "https://sketchfab.com/Aganov",
   "license": "CC Attribution"
  },
+ "firehouse": {
+  "title": "Fire Station No. 1",
+  "author": "CommonSpence",
+  "url": "https://sketchfab.com/3d-models/fire-station-no-1-87edf04deb28434993274d9f05070865",
+  "authorUrl": "https://sketchfab.com/commonspence",
+  "license": "CC Attribution"
+ },
  "gas": {
   "title": "Gas station",
   "author": "Elbolillo",
   "url": "https://sketchfab.com/3d-models/gas-station-eeb913b90b4344ddbd7852f82a7ef160",
   "authorUrl": "https://sketchfab.com/Elbolilloduro",
+  "license": "CC Attribution"
+ },
+ "guard": {
+  "title": "Security Guard - Rigged 3D Model",
+  "author": "Q.SARDOR",
+  "url": "https://sketchfab.com/3d-models/security-guard-rigged-3d-model-1e3307732bbf4453b30f021bfec5bcaf",
+  "authorUrl": "https://sketchfab.com/qsardor57913",
   "license": "CC Attribution"
  },
  "hatch": {
@@ -69,18 +188,53 @@
   "authorUrl": "https://sketchfab.com/antonmoek",
   "license": "CC Attribution"
  },
- "man2": {
-  "title": "Low-poly Man Casual Clothes 2",
-  "author": "Razvan Savescu",
-  "url": "https://sketchfab.com/3d-models/low-poly-man-casual-clothes-2-4a834adf1e33405c979e94555e7955c6",
-  "authorUrl": "https://sketchfab.com/razvansavescu",
+ "laloft": {
+  "title": "Los Angeles building V2",
+  "author": "Vlasov Daniil",
+  "url": "https://sketchfab.com/3d-models/los-angeles-building-v2-645530f54e2f46e9a612a34dbe23da3a",
+  "authorUrl": "https://sketchfab.com/dan741vlasov",
   "license": "CC Attribution"
  },
- "man5": {
-  "title": "Low-poly Man Casual Clothes 5",
-  "author": "Razvan Savescu",
-  "url": "https://sketchfab.com/3d-models/low-poly-man-casual-clothes-5-2cb8c4b198e64a92b4bc9d32a0f2973d",
-  "authorUrl": "https://sketchfab.com/razvansavescu",
+ "liquor": {
+  "title": "Liquor Store",
+  "author": "Eric.S",
+  "url": "https://sketchfab.com/3d-models/liquor-store-c54780ea309d4fc198b319ac803cf444",
+  "authorUrl": "https://sketchfab.com/GordonQuick",
+  "license": "CC Attribution"
+ },
+ "mansion": {
+  "title": "Mansion 5",
+  "author": "aitortilla01",
+  "url": "https://sketchfab.com/3d-models/mansion-5-a26bde27281641eba1b889e927d138e5",
+  "authorUrl": "https://sketchfab.com/aitortilla01",
+  "license": "CC Attribution"
+ },
+ "manuel": {
+  "title": "Manuel Animated 001 - 3D Dancing Man",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/manuel-animated-001-3d-dancing-man-e65e0fef4e0743868c8d5bff36d61116",
+  "authorUrl": "https://sketchfab.com/renderpeople",
+  "license": "CC Attribution"
+ },
+ "midrise": {
+  "title": "Mid rise wall to wall office building",
+  "author": "aitortilla01",
+  "url": "https://sketchfab.com/3d-models/mid-rise-wall-to-wall-office-building-4d2c3f3450ef4e849056b88b49873ce2",
+  "authorUrl": "https://sketchfab.com/aitortilla01",
+  "license": "CC Attribution"
+ },
+ "motel": {
+  "title": "Motel",
+  "author": "YD92",
+  "url": "https://sketchfab.com/3d-models/motel-ca86a44635054d9aa43f91b49694c3cc",
+  "authorUrl": "https://sketchfab.com/YD92",
+  "license": "CC Attribution"
+ },
+ "motelrow": {
+  "title": "Modular Apartment Building",
+  "author": "jimbogies",
+  "url": "https://sketchfab.com/3d-models/modular-apartment-building-a4553c5449f74dfb979cb6c5d891b063",
+  "authorUrl": "https://sketchfab.com/jimbogies",
   "license": "CC Attribution"
  },
  "muscle": {
@@ -90,11 +244,46 @@
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
   "license": "CC Attribution"
  },
+ "nathan": {
+  "title": "Nathan Animated 003 - Walking 3D Man",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/nathan-animated-003-walking-3d-man-143a2b1ea5eb4385ae90a73657aca3bc",
+  "authorUrl": "https://sketchfab.com/renderpeople",
+  "license": "CC Attribution"
+ },
+ "oak": {
+  "title": "Oak tree",
+  "author": "evolveduk",
+  "url": "https://sketchfab.com/3d-models/oak-tree-6468dd4d3eb240ef902b9057d9913606",
+  "authorUrl": "https://sketchfab.com/evolveduk",
+  "license": "CC Attribution"
+ },
  "offroad": {
   "title": "Lightbody Lifted '85 - Low poly model",
   "author": "Daniel Zhabotinsky",
   "url": "https://sketchfab.com/3d-models/lightbody-lifted-85-low-poly-model-67beae18c3d24be68f9c8f0ec382d8e3",
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "palmdate": {
+  "title": "Realistic Palm Tree Free",
+  "author": "Next Spring",
+  "url": "https://sketchfab.com/3d-models/realistic-palm-tree-free-39052ea764c945858449e699318efa53",
+  "authorUrl": "https://sketchfab.com/NextSpring",
+  "license": "CC Attribution"
+ },
+ "palmfan": {
+  "title": "Realistic Palm Tree 4 Free",
+  "author": "Next Spring",
+  "url": "https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f",
+  "authorUrl": "https://sketchfab.com/NextSpring",
+  "license": "CC Attribution"
+ },
+ "palmtall": {
+  "title": "Palm Tree Pack LOWPOLY",
+  "author": "sixonetwo",
+  "url": "https://sketchfab.com/3d-models/palm-tree-pack-lowpoly-fd439b0f82c34497aabb21c68ad2fb34",
+  "authorUrl": "https://sketchfab.com/evan4129",
   "license": "CC Attribution"
  },
  "pickup": {
@@ -118,6 +307,27 @@
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
   "license": "CC Attribution"
  },
+ "raised": {
+  "title": "LP Americans House Mobile",
+  "author": "spaceparmesan",
+  "url": "https://sketchfab.com/3d-models/lp-americans-house-mobile-bdd2465e5ff54fe09701cd55b9543b25",
+  "authorUrl": "https://sketchfab.com/spaceparmesan",
+  "license": "CC Attribution"
+ },
+ "roadsign": {
+  "title": "Metal road billboard single sided",
+  "author": "Frice",
+  "url": "https://sketchfab.com/3d-models/metal-road-billboard-single-sided-6534d76c592d4a0da374d3861e2d506a",
+  "authorUrl": "https://sketchfab.com/Frice",
+  "license": "CC Attribution"
+ },
+ "rural": {
+  "title": "Rural Buildings Set - Low Poly models",
+  "author": "Daniel Zhabotinsky",
+  "url": "https://sketchfab.com/3d-models/rural-buildings-set-low-poly-models-51ab7e74bac347a89725f1d22b928edf",
+  "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
  "saloon": {
   "title": "Kiri '10 - Low poly model",
   "author": "Daniel Zhabotinsky",
@@ -132,11 +342,32 @@
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
   "license": "CC Attribution"
  },
- "suit": {
-  "title": "Business Man - Low Polygon game character",
-  "author": "manoeldarochadeoliveira",
-  "url": "https://sketchfab.com/3d-models/business-man-low-polygon-game-character-b6f6740f883b4749abac47af0045a9dd",
-  "authorUrl": "https://sketchfab.com/manoeldarochadeoliveira",
+ "shade": {
+  "title": "Realistic Tree 2 Free",
+  "author": "Next Spring",
+  "url": "https://sketchfab.com/3d-models/realistic-tree-2-free-2cd58e603ae542c78dd9cada46496921",
+  "authorUrl": "https://sketchfab.com/NextSpring",
+  "license": "CC Attribution"
+ },
+ "skyline": {
+  "title": "Low-poly City Buildings",
+  "author": "smooth998",
+  "url": "https://sketchfab.com/3d-models/low-poly-city-buildings-e0209ac5bb684d2d85e5ade96c92d2ff",
+  "authorUrl": "https://sketchfab.com/smooth998",
+  "license": "CC Attribution"
+ },
+ "slab": {
+  "title": "Low rise wall to wall office building",
+  "author": "aitortilla01",
+  "url": "https://sketchfab.com/3d-models/low-rise-wall-to-wall-office-building-1f341f8261af4fb6a0dc910c2aae37a6",
+  "authorUrl": "https://sketchfab.com/aitortilla01",
+  "license": "CC Attribution"
+ },
+ "sophia": {
+  "title": "Sophia Animated 003 - Animated 3D Woman",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/sophia-animated-003-animated-3d-woman-dc448c3be0e74f96a55fb475a13433cf",
+  "authorUrl": "https://sketchfab.com/renderpeople",
   "license": "CC Attribution"
  },
  "super": {
@@ -188,18 +419,46 @@
   "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
   "license": "CC Attribution"
  },
- "woman2": {
-  "title": "Low-poly Woman Casual 2",
-  "author": "Razvan Savescu",
-  "url": "https://sketchfab.com/3d-models/low-poly-woman-casual-2-7b127f7a90e645eca0a3a48f056fc928",
-  "authorUrl": "https://sketchfab.com/razvansavescu",
+ "villa1": {
+  "title": "Modern luxury villa house building home",
+  "author": "zigurat architecture studio",
+  "url": "https://sketchfab.com/3d-models/modern-luxury-villa-house-building-home-4958b4ac23eb445aaa6115278676d5df",
+  "authorUrl": "https://sketchfab.com/ziguratarchitecturestudio",
   "license": "CC Attribution"
  },
- "woman3": {
-  "title": "Low-poly Woman Casual 3",
-  "author": "Razvan Savescu",
-  "url": "https://sketchfab.com/3d-models/low-poly-woman-casual-3-b71bf9a6065c4836b291258f1d8587b9",
-  "authorUrl": "https://sketchfab.com/razvansavescu",
+ "villa2": {
+  "title": "Modern luxury villa house building home",
+  "author": "zigurat architecture studio",
+  "url": "https://sketchfab.com/3d-models/modern-luxury-villa-house-building-home-c2070d21f4e749b9806adbbd68b637d7",
+  "authorUrl": "https://sketchfab.com/ziguratarchitecturestudio",
+  "license": "CC Attribution"
+ },
+ "villa3": {
+  "title": "Modern luxury villa house building with pool",
+  "author": "zigurat architecture studio",
+  "url": "https://sketchfab.com/3d-models/modern-luxury-villa-house-building-with-pool-a10e86fa107f476a970b6939bdda77d6",
+  "authorUrl": "https://sketchfab.com/ziguratarchitecturestudio",
+  "license": "CC Attribution"
+ },
+ "wagon": {
+  "title": "Fairheaven SW '84 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "url": "https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787",
+  "authorUrl": "https://sketchfab.com/DanielZhabotinsky",
+  "license": "CC Attribution"
+ },
+ "wamu": {
+  "title": "Washington Mutual Building Los Angeles",
+  "author": "Arion Digital",
+  "url": "https://sketchfab.com/3d-models/washington-mutual-building-los-angeles-cad259e3252d4b59827a2c0845df5c8b",
+  "authorUrl": "https://sketchfab.com/andrewswihart",
+  "license": "CC Attribution"
+ },
+ "xander": {
+  "title": "xander model character man rigged realisitc",
+  "author": "xander.dice",
+  "url": "https://sketchfab.com/3d-models/xander-model-character-man-rigged-realisitc-ae935d7b05b943b3809c72a781cb074c",
+  "authorUrl": "https://sketchfab.com/xander.dice",
   "license": "CC Attribution"
  }
 }

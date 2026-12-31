@@ -36,10 +36,15 @@ export const SPECS = {
   tuner: { name: 'JDM Sport', mass: 1480, power: 410, top: 68, grip: 1.38, steer: .6, hz: 1.9, drive: .55, cyl: 6 },
   cheetah: { name: 'Cheetah', mass: 1500, power: 440, top: 74, grip: 1.4, steer: .58, hz: 1.9, drive: .85, cyl: 8 },
   super: { name: 'Saba V12', mass: 1450, power: 540, top: 82, grip: 1.46, steer: .58, hz: 2.0, drive: .8, cyl: 8 },
+  duke: { name: 'Duke 69', mass: 1680, power: 390, top: 62, grip: 1.18, steer: .6, hz: 1.55, drive: 1, cyl: 8 },
+  wagon: { name: 'Estate Wagon', mass: 1700, power: 170, top: 46, grip: 1.04, steer: .6, hz: 1.35, drive: .9, cyl: 6 },
+  eighty: { name: 'Marquis 80', mass: 1720, power: 185, top: 47, grip: 1.04, steer: .6, hz: 1.3, drive: .9, cyl: 8 },
+  elcamo: { name: 'El Camo', mass: 1600, power: 290, top: 55, grip: 1.1, steer: .6, hz: 1.5, drive: 1, cyl: 8 },
+  boxtruck: { name: 'LCT Box', mass: 3900, power: 240, top: 33, grip: .97, steer: .6, hz: 1.35, drive: 1, cyl: 6 },
   bus: { name: 'Metro Bus', mass: 6500, power: 420, top: 30, grip: .95, steer: .6, hz: 1.2, half: [1.38, 3.4], h: 2.8, drive: 1, cz: 1.8, cyl: 6 },
 };
 /** Cars the player can own, with their showroom price. */
-export const SHOWROOM = { sport: 0, compact: 5000, offroad: 16000, muscle: 19000, tuner: 26000, cheetah: 48000, super: 75000 };
+export const SHOWROOM = { sport: 0, compact: 5000, elcamo: 11000, duke: 14500, offroad: 16000, muscle: 19000, tuner: 26000, cheetah: 48000, super: 75000 };
 export function vehicleModels(pack) {
   const out = {}, def = (name, lods, wheels, h) => { const s = SPECS[name]; s.hub = h; s.cyl ??= 4; out[name] = { lods, wheels, hub: h, spec: s, dist: [24, 70, 420] }; }, lodOf = p => p.lods.map(l => ({ ...l, min: p.min, max: p.max }));
   def('sport', lodOf(pack.sport), pack.sport_wheel.lods.slice(0, 2), pack.sport.hub); def('bus', lodOf(pack.bus), null, hub(1.1, .45, 3.4, .1));

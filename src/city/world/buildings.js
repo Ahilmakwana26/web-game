@@ -92,13 +92,13 @@ export class Buildings {
   constructor(plan, scene) {
     const list = plan.buildings, geos = list.map(b => { const s = plan.signs.filter(s => s.b === b); return [geometry(b, 0, s), geometry(b, 1, s)]; });
     let nv = 0, ni = 0; for (const g of geos.flat()) { nv += g.g.attributes.position.count; ni += g.g.index.count; }
-    const m = this.mesh = new BatchedMesh(list.length, nv, ni, facadeMaterial()); m.perObjectFrustumCulled = false; m.sortObjects = false; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true;
+    const m = this.mesh = new BatchedMesh(Math.max(1, list.length), Math.max(3, nv), Math.max(3, ni), facadeMaterial()); m.perObjectFrustumCulled = false; m.sortObjects = false; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true;
     this.items = list.map((b, i) => { const ids = geos[i].map(g => m.addGeometry(g.g)), id = m.addInstance(ids[0]), it = { id, ids, box: geos[i][0].box, m: geos[i].map(g => g.m), lod: 0, vis: true, x: b.x, z: b.z, r: Math.max(b.w, b.d) / 2 }; m.setMatrixAt(id, it.m[0]); return it; });
-    geos.flat().forEach(g => g.g.dispose()); scene.add(m); this.verts = nv; this.lod = [0, 0];
+    geos.flat().forEach(g => g.g.dispose()); if (list.length) scene.add(m); this.verts = nv; this.lod = [0, 0];
     this.occluders = plan.boxes.filter(b => b.h > 6 && Math.max(b.w, b.d) > 9).map(b => b.slab ? { ...b, w: b.w - 1.6, d: b.d - 1.6, h: b.h * .86 } : b).map(b => ({ ...b, box: new Box3(new Vector3(b.x - b.w / 2, 0, b.z - b.d / 2), new Vector3(b.x + b.w / 2, b.h, b.z + b.d / 2)) }));
   }
   update(culler, cam, k) {
-    const m = this.mesh, near = (95 * k) ** 2; this.lod[0] = this.lod[1] = 0;
+    if (!this.items.length) return; const m = this.mesh, near = (95 * k) ** 2; this.lod[0] = this.lod[1] = 0;
     for (const it of this.items) {
       const v = culler.test(it.box); if (v !== it.vis) { it.vis = v; m.setVisibleAt(it.id, v); } if (!v) continue;
       const d = (it.x - cam.x) ** 2 + (it.z - cam.z) ** 2, l = d > near * (it.lod ? .85 : 1) ? 1 : 0; if (l !== it.lod) { it.lod = l; m.setGeometryIdAt(it.id, it.ids[l]); m.setMatrixAt(it.id, it.m[l]); } this.lod[l]++;

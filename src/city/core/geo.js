@@ -37,32 +37,35 @@ export class Solid {
 }
 
 export async function loadPack(url) {
-  let buf = await (await fetch(url)).arrayBuffer(); if (new Uint8Array(buf, 0, 2).join() === '31,139') buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x4b415051) throw new Error('Baked models missing: open /tools/bake.html');
+  let buf = await (await fetch(url)).arrayBuffer(); if (new Uint8Array(buf, 0, 2).join() === '31,139') buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x4b415051) throw new Error(`${url} is missing or damaged: run the pages in /tools (bake, fleet, ground)`);
   const hl = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))), at = 8 + hl, out = {};
   const get = (T, [o, n]) => new T(buf, at + o, n);
   for (const [name, m] of Object.entries(head.models)) out[name] = { ...m, lods: m.lods.map(l => model(get(Int16Array, l.p), get(Int8Array, l.n), get(Uint8Array, l.c), get(Uint8Array, l.m), get(l.wide ? Uint32Array : Uint16Array, l.i), m.scale, m.center, l.t && get(Int16Array, l.t))) };
+  if (head.trees) out.trees = Object.fromEntries(Object.entries(head.trees).map(([k, m]) => [k, { ...m, lods: m.lods.map(l => ({ ...model(get(Int16Array, l.p), get(Int8Array, l.n), get(Uint8Array, l.c), get(Uint8Array, l.m), get(l.wide ? Uint32Array : Uint16Array, l.i), m.scale, m.center, get(Int16Array, l.t)), min: m.min, max: m.max })) }]));
   const c = head.crowd; if (c) out.crowd = { ...c, pos: get(Int16Array, c.pos), nrm: get(Int8Array, c.nrm), col: get(Uint8Array, c.col), idx: get(Uint16Array, c.idx) };
-  if (head.people) out.people = head.people.map(c => ({ ...c, pos: get(Int16Array, c.pos), nrm: get(Int8Array, c.nrm), col: get(Uint8Array, c.col), tex: get(Int16Array, c.tex), idx: get(Uint16Array, c.idx) }));
+  if (head.people) out.people = head.people.map(c => ({ ...c, pos: get(Int16Array, c.pos), nrm: get(Int8Array, c.nrm), col: get(Uint8Array, c.col), tex: get(Int16Array, c.tex), idx: get(Uint16Array, c.idx), far: c.far && get(Uint16Array, c.far) }));
   return out;
 }
 
 /* Emissive "kind" codes: 1 head 2 tail 3 amber 4 always 5 neon-at-night 6 lamp bulb 7 lit windows in dark texels 10-12 signal z r/y/g 13-15 signal x r/y/g 16 siren red 17 siren blue */
-export const TEX = { value: null };
-const TEX_FP = 'precision highp sampler2DArray; uniform sampler2DArray uTex; flat varying vec4 vTl; varying vec2 vTu;';
+export const TEX = { value: null }, DET = { value: null };
+const TEX_FP = 'precision highp sampler2DArray; uniform sampler2DArray uTex, uDet; flat varying vec4 vTl; varying vec2 vTu;';
 export function objectMaterial(extra = {}) {
   return cityMaterial(new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1 }), {
-    key: extra.key ?? 'object', uniforms: { uTex: TEX, ...extra.uniforms },
+    key: extra.key ?? 'object', uniforms: { uTex: TEX, uDet: DET, ...extra.uniforms },
     vp: `attribute vec4 aCol,aPbr,iPaint,iFx,aTex; flat varying vec4 vTl; varying vec2 vTu; varying vec4 vC,vM; varying vec4 vFx; varying vec3 vP; ${extra.vp ?? ''}`,
     begin: `vC=aCol; vC.rgb*=vC.rgb; vC.rgb=mix(vC.rgb,vC.rgb*iPaint.rgb,aCol.a); vM=vec4(aPbr.xy/255.,aPbr.z,aCol.a); vFx=iFx; vP=position; vTu=aTex.xy*(8./32767.); vTl=aTex; ${extra.begin ?? ''}`,
     fp: `${TEX_FP} varying vec4 vC,vM; varying vec4 vFx; varying vec3 vP; uniform vec4 uSignal; uniform float uSiren; ${extra.fp ?? ''}`,
-    surface: `diffuseColor.rgb=vC.rgb; float lum_=1.; if(vTl.z>.5){ vec4 tx=texture(uTex,vec3(vTu,vTl.z-1.)); ${extra.masked ? 'if(tx.a<.5) discard;' : 'tx.rgb=mix(vec3(.42),tx.rgb,tx.a);'} lum_=dot(tx.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=tx.rgb; } roughnessFactor=vM.x; metalnessFactor=vM.y; roughnessFactor=mix(roughnessFactor,roughnessFactor*.6,uWet*step(.5,vWN.y));
+    surface: `diffuseColor.rgb=vC.rgb; float lum_=1.; vec3 det_=vec3(.5,.5,1.); float detK=0.; vec2 tDx=dFdx(vTu), tDy=dFdy(vTu); if(vTl.z>.5){ vec4 tx=texture(uTex,vec3(vTu,vTl.z-1.)); ${extra.masked ? 'if(tx.a<.5) discard;' : 'tx.rgb=mix(vec3(.42),tx.rgb,tx.a);'} lum_=dot(tx.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=tx.rgb; } roughnessFactor=vM.x; metalnessFactor=vM.y; if(vTl.z>.5){ detK=smoothstep(70.,35.,length(vViewPosition)); if(detK>0.){ det_=textureGrad(uDet,vec3(vTu,vTl.z-1.),tDx,tDy).rgb; roughnessFactor*=mix(1.,det_.b,detK); } } roughnessFactor=mix(roughnessFactor,roughnessFactor*.6,uWet*step(.5,vWN.y));
       int kd=int(vM.z+.5); if(kd>0){ vec3 b=diffuseColor.rgb;
         if(kd==1) glow_=vec3(1.,.95,.85)*(vFx.y*5.+.25); else if(kd==2) glow_=vec3(1.,.03,.03)*(vFx.x*6.+vFx.y*1.2+.06); else if(kd==3) glow_=vec3(1.,.4,.02)*(.06+vFx.w*4.*step(.5,fract(uTime*1.5)));
         else if(kd==4) glow_=b*2.; else if(kd==5) glow_=b*uNight*2.4; else if(kd==6) glow_=vec3(1.,.74,.42)*uNight*9.; else if(kd==7){ float w=smoothstep(.075,.02,lum_)*step(abs(vWN.y),.5); vec2 id=floor(vec2(vW.x+vW.z,vW.y-.4)/vec2(3.1,3.5)); float r=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); roughnessFactor=mix(roughnessFactor,.12,w); glow_=mix(vec3(1.,.62,.3),vec3(.75,.88,1.),step(.7,fract(r*31.)))*w*step(r,.42)*(.35+r)*uNight; }
+        else if(kd==8){ float w=smoothstep(.34,.14,lum_)*step(abs(vWN.y),.5); vec2 id=floor(vec2(vW.x+vW.z,vW.y-.4)/vec2(3.3,3.6)); float r=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); roughnessFactor=mix(roughnessFactor,.1,w); metalnessFactor=mix(metalnessFactor,.55,w); diffuseColor.rgb*=1.+w*.5; glow_=mix(vec3(1.,.66,.36),vec3(.75,.88,1.),step(.6,fract(r*31.)))*w*step(r,.3)*(.3+r)*.8*uNight; }
         else if(kd==16) glow_=vec3(1.,.02,.02)*vFx.z*12.*step(.5,fract(uTime*2.7)); else if(kd==17) glow_=vec3(.05,.15,1.)*vFx.z*14.*step(.5,fract(uTime*2.7+.5));
-        else if(kd>=10){ int k=kd-10; float ax=k>2?uSignal.w:uSignal.z; if(k>2)k-=3; glow_=b*(int(ax+.5)==k?6.:.04); } }
+        else if(kd>=10){ diffuseColor.rgb*=.22; int k=kd-10; float ax=k>2?uSignal.w:uSignal.z; if(k>2)k-=3; glow_=b*(int(ax+.5)==k?6.:.04); } }
       ${extra.surface ?? ''}`,
-    bump: extra.bump, glow: extra.glow,
+    bump: `if(detK>0.){ vec2 q=(det_.rg-.5)*2.*detK; if(dot(q,q)>.0004){ vec3 p1=dFdx(-vViewPosition), p2=dFdy(-vViewPosition), a=cross(p2,normal), b=cross(normal,p1); vec3 T=a*tDx.x+b*tDy.x, B=a*tDx.y+b*tDy.y; float m=1./sqrt(max(max(dot(T,T),dot(B,B)),1e-12)); normal=normalize(normal*sqrt(max(.05,1.-dot(q,q)))+T*m*q.x+B*m*q.y); } }
+      ${extra.bump ?? ''}`, glow: extra.glow,
   });
 }
 
@@ -86,7 +89,8 @@ export class Batch {
 
 /** Static scenery with chunked frustum/occlusion culling and distance LOD. `lods`: [{model, dist}] */
 export class Scatter {
-  constructor(lods, material, items, scene, cast = true) {
+  constructor(lods, material, items, scene, cast = true, sorted = false) {
+    this.sorted = sorted && []; this.near = new Float32Array(lods.length);
     this.items = items; this.dist = lods.map(l => l.dist * l.dist); this.batches = lods.map((l, i) => new Batch(l.model, material, Math.max(1, items.length), scene, { cast: cast && i === 0 }));
     this.chunks = new Map(); const r = Math.max(...lods[0].model.max.map(Math.abs), ...lods[0].model.min.map(Math.abs)) * 1.2, h = lods[0].model.max[1];
     for (const it of items) {
@@ -98,11 +102,19 @@ export class Scatter {
   }
   refresh(it) { it.lods.forEach((l, i) => it.e[i].set(I4.multiplyMatrices(it.m, l.model.dequant).elements)); }
   update(culler, cam, k = 1) {
+    if (this.sorted) return this.updateSorted(culler, cam, k);
     for (const b of this.batches) b.reset(); const far = this.dist[this.dist.length - 1] * k;
     for (const c of this.chunks) {
       const dx = Math.max(c.box.min.x - cam.x, 0, cam.x - c.box.max.x), dz = Math.max(c.box.min.z - cam.z, 0, cam.z - c.box.max.z); if (dx * dx + dz * dz > far || !culler.test(c.box)) continue;
       for (const it of c.items) { if (it.hidden) continue; const d = (it.x - cam.x) ** 2 + (it.z - cam.z) ** 2; for (let i = 0; i < this.dist.length; i++) if (d < this.dist[i] * k) { this.batches[i].raw(it.e[i], it.paint, it.fx); break; } }
     }
     for (const b of this.batches) b.flush();
+  }
+  /** Same, but nearest first (inside a batch and between batches), so hidden walls fail the depth test instead of being shaded. */
+  updateSorted(culler, cam, k) {
+    const L = this.sorted, far = this.dist[this.dist.length - 1] * k; L.length = 0; for (const b of this.batches) b.reset();
+    for (const c of this.chunks) { const dx = Math.max(c.box.min.x - cam.x, 0, cam.x - c.box.max.x), dz = Math.max(c.box.min.z - cam.z, 0, cam.z - c.box.max.z); if (dx * dx + dz * dz > far) continue; for (const it of c.items) { it.d2 = (it.x - cam.x) ** 2 + (it.z - cam.z) ** 2; if (it.d2 < far && culler.test(it.box ?? c.box)) L.push(it); } }
+    L.sort((a, b) => a.d2 - b.d2); this.near.fill(1e9); for (const it of L) for (let i = 0; i < this.dist.length; i++) if (it.d2 < this.dist[i] * k) { if (!this.batches[i].n) this.near[i] = it.d2; this.batches[i].raw(it.e[i], it.paint, it.fx); break; }
+    this.batches.forEach((b, i) => { b.flush(); b.mesh.renderOrder = Math.min(.95, Math.sqrt(this.near[i]) / 1400); });
   }
 }

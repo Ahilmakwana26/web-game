@@ -42,7 +42,7 @@ export class Sky {
       fragmentShader: 'uniform sampler2D map; uniform vec3 horizon,sunCol; uniform float night; varying vec2 vUv; void main(){ vec4 t=texture2D(map,vec2(vUv.x*2.,vUv.y)); if(t.a<.5)discard; gl_FragColor=vec4(t.r*(horizon*.55+sunCol*.12)+t.g*vec3(1.6,1.05,.5)*night*.8,1.); }' })));
   }
   async load() {
-    const t = await new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/city/sky.hdr`); t.mapping = EquirectangularReflectionMapping; this.u.hdr.value = t;
+    const t = await new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/city/sky.hdr`); t.mapping = EquirectangularReflectionMapping; t.wrapS = RepeatWrapping; this.u.hdr.value = t;
   }
   /** Colour script over 24 h. */
   apply() {
@@ -55,7 +55,7 @@ export class Sky {
     // key light: sun by day, moon by night
     const moon = el < -.03; if (moon) this.lightDir.set(-.42, .78, -.46).normalize(); else this.lightDir.copy(sun).setY(Math.max(sun.y, .07)).normalize();
     this.light.color.copy(moon ? new Color(.45, .6, 1) : warm); this.light.intensity = moon ? .28 * smooth(-.03, -.14, el) : 5.2 * smooth(-.03, .14, el);
-    this.scene.fog.color.copy(u.horizon.value).multiplyScalar(.86).add(new Color(warm.r, warm.g, warm.b).multiplyScalar(.04 * dusk)); this.scene.fog.density = .00115 + night * .0004 + dusk * .0005;
+    this.scene.fog.color.copy(u.horizon.value).multiplyScalar(.86).add(new Color(warm.r, warm.g, warm.b).multiplyScalar(.04 * dusk)); this.scene.fog.density = .00098 + night * .0004 + dusk * .0005;
     U.uNight.value = smooth(.13, -.02, el); this.exposure = .95 + night * .62 + dusk * .3;
   }
   update(dt, focus, hoursPerSec, jump) {

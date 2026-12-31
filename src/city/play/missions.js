@@ -6,9 +6,9 @@ import { route } from './traffic.js';
 const N = (i, j) => [roadLine(i), roadLine(j)];
 export const JOBS = [
   { id: 'sprint', type: 'race', name: 'Downtown Sprint', at: [roadLine(4) + 2, 21], text: 'Hit every checkpoint before the clock runs out.', pay: 1800, time: 62, path: [N(4, 3), N(4, 2), N(3, 2), N(3, 4), N(5, 4), N(5, 6), N(4, 6), N(4, 5)] },
-  { id: 'coast', type: 'race', name: 'Coastline Run', at: [roadLine(1) + 40, roadLine(8) - 2], text: 'Flat out along the beach road and back through town.', pay: 2600, time: 74, path: [N(3, 8), N(5, 8), N(7, 8), N(8, 7), N(8, 5), N(6, 5), N(6, 7), N(4, 7), N(2, 7), N(1, 8)] },
+  { id: 'coast', type: 'race', name: 'Coastline Run', at: [roadLine(1) + 40, roadLine(8) - 2], text: 'Flat out along the beach road and back through town.', pay: 2600, time: 86, path: [N(3, 8), N(5, 8), N(7, 8), N(8, 7), N(8, 5), N(6, 5), N(6, 7), N(4, 7), N(2, 7), N(1, 8)] },
   { id: 'courier', type: 'drop', name: 'Fragile Courier', at: [roadLine(2) + 2, roadLine(5) + 40], text: 'Deliver the parcel. Every hard hit costs you.', pay: 2200, time: 58, path: [N(7, 1)] },
-  { id: 'hills', type: 'drop', name: 'Hillside Hand-off', at: [roadLine(6) + 2, roadLine(1) + 40], text: 'Take the package off-road, up to the ridge.', pay: 3200, time: 60, path: [[-60, -480]] },
+  { id: 'hills', type: 'drop', name: 'Hillside Hand-off', at: [roadLine(6) + 2, roadLine(1) + 40], text: 'Drive the package up the canyon road to the lookout behind the sign.', pay: 3200, time: 85, path: [[-104, -556]] },
   { id: 'heat', type: 'heat', name: 'Shake the Heat', at: [roadLine(3) + 40, roadLine(6) - 2], text: 'Three stars, no rules. Lose the police.', pay: 4000 },
 ];
 /** Glowing marker column. */

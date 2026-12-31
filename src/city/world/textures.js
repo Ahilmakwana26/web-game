@@ -44,29 +44,3 @@ export function facadeTextures() {
   for (const a of [col, nr]) for (let l = 0; l < L; l++) for (let y = 0; y < S / 2; y++) { const p = (l * S + y) * S * 4, q = (l * S + S - 1 - y) * S * 4, t = a.slice(p, p + S * 4); a.copyWithin(p, q, q + S * 4); a.set(t, q); }
   return { color: arrayTexture(col, S, L, true), nr: arrayTexture(nr, S, L, false) };
 }
-
-/** Ground layers: photo-scanned asphalt / pavement / earth, procedural grass + sand. */
-export async function groundTextures() {
-  const S = 1024, L = 5, col = new Uint8Array(S * S * 4 * L), nr = new Uint8Array(S * S * 4 * L), [, x] = mk(S), R = rng(3), base = `${import.meta.env.BASE_URL}assets/city/`;
-  const read = async n => { const i = new Image(); i.src = base + n; await i.decode(); x.drawImage(i, 0, 0, S, S); return x.getImageData(0, 0, S, S).data; };
-  const names = ['asphalt', 'pavement', 'earth'];
-  for (let i = 0; i < 3; i++) { const a = await read(`${names[i]}_color.jpg`); col.set(a, i * S * S * 4); const b = await read(`${names[i]}_nr.jpg`); nr.set(b, i * S * S * 4); }
-  for (const [layer, bg, tones, n, w] of [[3, '#4d6a2c', [[66, 98, 34], [92, 122, 48], [48, 74, 26], [122, 134, 66]], 42000, 1], [4, '#cdb891', [[214, 194, 156], [190, 168, 128], [226, 210, 176], [170, 148, 112]], 30000, 0]]) {
-    x.fillStyle = bg; x.fillRect(0, 0, S, S); const [, hx] = mk(S); hx.fillStyle = '#606060'; hx.fillRect(0, 0, S, S);
-    for (let i = 0; i < n; i++) { const t = R.pick(tones), X = R() * S, Y = R() * S, v = R.int(60, 230); x.strokeStyle = `rgba(${t},.55)`; hx.strokeStyle = `rgba(${v},${v},${v},.5)`; const dx = R.range(-5, 5), dy = w ? R.range(-15, -4) : R.range(-2, 2); for (const q of [x, hx]) { q.lineWidth = 1.6; q.beginPath(); q.moveTo(X, Y); q.lineTo(X + dx, Y + dy); q.stroke(); } }
-    const o = layer * S * S * 4; col.set(x.getImageData(0, 0, S, S).data, o); toNormal(hx.getImageData(0, 0, S, S).data, nr, o, S, .012); for (let k = 0; k < S * S; k++) { nr[o + k * 4 + 2] = 235; nr[o + k * 4 + 3] = 255; }
-  }
-  return { color: arrayTexture(col, S, L, true), nr: arrayTexture(nr, S, L, false) };
-}
-
-/** Atlas: left = leaf cluster, middle = palm frond, right strip = bark. */
-export function foliageTexture() {
-  const W = 1024, H = 512, [c, x] = mk(W, H), R = rng(11);
-  for (let i = 0; i < 520; i++) { const a = R() * 6.28, d = Math.sqrt(R()) * 205, X = 256 + Math.cos(a) * d, Y = 256 + Math.sin(a) * d, l = R.range(20, 38), l2 = R.range(26, 46) + (i / 520) * 14; x.save(); x.translate(X, Y); x.rotate(R() * 6.28); x.fillStyle = `hsl(${R.range(78, 112)} ${R.range(34, 52)}% ${l2 * .72}%)`; x.beginPath(); x.moveTo(0, -l / 2); x.quadraticCurveTo(l * .38, 0, 0, l / 2); x.quadraticCurveTo(-l * .38, 0, 0, -l / 2); x.fill(); x.strokeStyle = 'rgba(190,210,120,.25)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, -l / 2); x.lineTo(0, l / 2); x.stroke(); x.restore(); }
-  x.lineCap = 'round'; for (let y = 6; y < 500; y += 5) for (const s of [-1, 1]) { const t = y / 512, len = 112 * Math.sin(Math.PI * Math.min(1, t * .86 + .14)) + 6; x.strokeStyle = `hsl(${R.range(76, 98)} ${R.range(36, 50)}% ${R.range(24, 38)}%)`; x.lineWidth = 6.5; x.beginPath(); x.moveTo(640, y); x.quadraticCurveTo(640 + s * len * .6, y + 8, 640 + s * len, y + 40 * (1 - t * .4)); x.stroke(); }
-  x.strokeStyle = '#a5a35a'; x.lineWidth = 6; x.beginPath(); x.moveTo(640, 0); x.lineTo(640, 505); x.stroke();
-  x.fillStyle = '#6b5a47'; x.fillRect(776, 0, 248, 512); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${R() < .5 ? '40,30,22' : '150,130,105'},${R() * .5})`; x.fillRect(776 + R() * 248, R() * 512, R.range(2, 7), R.range(8, 60)); }
-  // bleed colour under transparent texels so mips do not get dark fringes
-  const im = x.getImageData(0, 0, W, H), d = im.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 62; d[i + 1] = 84; d[i + 2] = 34; d[i + 3] = 1; } x.putImageData(im, 0, 0);
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
-}

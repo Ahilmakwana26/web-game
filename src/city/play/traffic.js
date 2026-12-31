@@ -8,7 +8,7 @@ import { SPECS } from '../vehicles/models.js';
 const DX = [1, 0, -1, 0], DZ = [0, 1, 0, -1], LANE = 2, R = rng(77), Y = new Vector3(0, 1, 0), qa = new Quaternion(), ONE = new Vector3(1, 1, 1), p3 = new Vector3(), wm = new Matrix4(), tilt = new Quaternion(), AX = new Vector3();
 const PAINTS = [0xf2f2f0, 0x0f1114, 0x7d8288, 0x2a3f66, 0x8c1c1a, 0xc9ccd0, 0x1f3d2c, 0xb8892e, 0x4a5560, 0xd9d2c0].map(rgb), LOUD = [0xff3b14, 0xffc400, 0x12a5e8, 0x8a2be2, 0x19c37d].map(rgb), GLOW = [[1.6, .1, 1.2], [.1, .9, 1.8], [.4, 1.7, .3], [1.7, .5, .1]];
 /* kind, share of moving traffic, share of parked cars */
-const MIX = [['sedan', .14, .13], ['saloon', .15, .17], ['hatch', .13, .16], ['compact', .07, .1], ['suv', .13, .15], ['pickup', .07, .07], ['taxi', .1, .02], ['van', .05, .04], ['truck', .035, .02], ['bus', .025, 0], ['offroad', .02, .03], ['muscle', .025, .04], ['tuner', .015, .03], ['cheetah', .01, .01], ['super', .005, .01], ['ambulance', .01, .01], ['police', .015, .01]];
+const MIX = [['sedan', .1, .09], ['saloon', .11, .12], ['hatch', .1, .12], ['compact', .05, .07], ['suv', .11, .12], ['eighty', .07, .08], ['wagon', .06, .07], ['elcamo', .035, .05], ['duke', .025, .04], ['pickup', .06, .06], ['taxi', .08, .02], ['van', .045, .03], ['boxtruck', .025, .01], ['truck', .025, .01], ['bus', .025, 0], ['offroad', .02, .03], ['muscle', .025, .04], ['tuner', .015, .03], ['cheetah', .01, .01], ['super', .005, .01], ['ambulance', .01, .01], ['police', .015, .01]];
 const inside = (i, j) => i >= 0 && j >= 0 && i <= BLOCKS && j <= BLOCKS;
 export const nodeOf = (x, z) => [clamp(Math.round((x + HALF) / PITCH), 0, BLOCKS), clamp(Math.round((z + HALF) / PITCH), 0, BLOCKS)];
 /** Grid route (Manhattan, longest leg first). */
@@ -17,7 +17,7 @@ export function route(x0, z0, x1, z1) { const [a, b] = nodeOf(x0, z0), [c, d] = 
 /** Every non-player vehicle: AI traffic, parked cars, police. Drawn instanced with LODs. */
 export class Traffic {
   constructor(models, mat, scene, plan) {
-    this.models = models; this.cars = []; this.hash = new Map(); this.t = 0; this.batches = {}; for (const [k, m] of Object.entries(models)) this.batches[k] = { body: m.lods.map((l, i) => i && l === m.lods[i - 1] ? null : new Batch(l, mat, 44, scene, { cast: i < 2 })), wheel: m.wheels?.map((l, i) => new Batch(l, mat, 176, scene, { cast: false })) };
+    this.models = models; this.cars = []; this.hash = new Map(); this.t = 0; this.batches = {}; for (const [k, m] of Object.entries(models)) this.batches[k] = { body: m.lods.map((l, i) => i && l === m.lods[i - 1] ? null : new Batch(l, mat, 44, scene, { cast: i < 1 })), wheel: m.wheels?.map((l, i) => new Batch(l, mat, 176, scene, { cast: false })) };
     this.park = plan.parking.map(p => ({ ...p })); this.count = 34; for (const p of this.park) this.add(this.pick(true), { mode: 'parked', x: p.x, z: p.z, y: p.y, yaw: p.rot }); this.counts = [0, 0, 0];
   }
   pick(parked) { const r = R(); let acc = 0; for (const [k, a, b] of MIX) if ((acc += parked ? b : a) > r) return k; return 'sedan'; }

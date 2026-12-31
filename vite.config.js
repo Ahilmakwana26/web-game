@@ -3,6 +3,7 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 
 const BAKED = path.resolve(import.meta.dirname, 'public/assets/city');
+const SHIPPED = ['models.pack', 'fleet.pack', 'city.tex', 'detail.tex', 'trees.tex', 'ground.tex', 'groundnr.tex', 'hero.glb', 'sky.hdr'];
 
 /** Dev only: lets tools/bake.html save its output into public/assets/city. */
 const bakeSink = () => ({
@@ -33,8 +34,11 @@ const shipUsedAssets = () => ({
   name: 'ship-used-assets',
   apply: 'build',
   closeBundle() {
-    if (!fs.existsSync(BAKED)) throw new Error('public/assets/city is missing. Run `npm run dev` and open /tools/bake.html once.');
-    fs.cpSync(BAKED, path.resolve(import.meta.dirname, 'dist/assets/city'), { recursive: true });
+    const out = path.resolve(import.meta.dirname, 'dist/assets/city'); fs.mkdirSync(out, { recursive: true });
+    for (const f of SHIPPED) {
+      if (!fs.existsSync(path.join(BAKED, f))) throw new Error(`public/assets/city/${f} is missing. Run \`npm run dev\`, then open /tools/bake.html, /tools/fleet.html and /tools/ground.html once.`);
+      fs.copyFileSync(path.join(BAKED, f), path.join(out, f));
+    }
     fs.copyFileSync(path.resolve(import.meta.dirname, 'public/favicon.svg'), path.resolve(import.meta.dirname, 'dist/favicon.svg'));
   },
 });

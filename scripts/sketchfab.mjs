@@ -1,11 +1,12 @@
 // Sketchfab helper. The API token is read from .env.local (git-ignored) and is never bundled into the game.
 //   node scripts/sketchfab.mjs search "police car" [maxFaces]
+// Set ASSET_DIR=realistic to download into public/assets/realistic instead.
 //   node scripts/sketchfab.mjs get <name>=<uid> ...  -> public/assets/sketchfab/<name>.glb + src/city/credits.json
 import fs from 'node:fs';
 import path from 'node:path';
-const ROOT = path.resolve(import.meta.dirname, '..'), OUT = path.join(ROOT, 'public/assets/sketchfab'), CREDITS = path.join(ROOT, 'src/city/credits.json');
+const ROOT = path.resolve(import.meta.dirname, '..'), OUT = path.join(ROOT, 'public/assets', process.env.ASSET_DIR ?? 'sketchfab'), CREDITS = path.join(ROOT, 'src/city/credits.json');
 const token = process.env.SKETCHFAB_TOKEN ?? /SKETCHFAB_TOKEN=(\S+)/.exec(fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8'))?.[1];
-const api = async p => { const r = await fetch(p.startsWith('http') ? p : `https://api.sketchfab.com/v3/${p}`, { headers: { Authorization: `Token ${token}` } }); if (!r.ok) throw new Error(`${r.status} ${p.split('?')[0]} ${(await r.text()).slice(0, 200)}`); return r.json(); };
+const api = async (p, n = 0) => { const r = await fetch(p.startsWith('http') ? p : `https://api.sketchfab.com/v3/${p}`, { headers: { Authorization: `Token ${token}` } }); if (r.status === 429 && n < 8) { await new Promise(k => setTimeout(k, 30000)); return api(p, n + 1); } if (!r.ok) throw new Error(`${r.status} ${p.split('?')[0]} ${(await r.text()).slice(0, 200)}`); return r.json(); };
 const OK = /^(CC Attribution|CC0 Public Domain)$/; // commercial use and changes allowed, credit only
 const [cmd, a, b] = process.argv.slice(2);
 if (cmd === 'search') {
@@ -27,5 +28,5 @@ if (cmd === 'search') {
     c[name] = { title: m.name, author: m.user.displayName, url: m.viewerUrl, authorUrl: m.user.profileUrl, license: m.license.label }; console.log(name, (fs.statSync(f).size / 1e6).toFixed(1) + ' MB', m.name, 'by', m.user.displayName);
   };
   const work = async () => { for (let j; (j = jobs.shift());) await one(j).catch(e => { console.error('FAILED', j[0], e.message); process.exitCode = 1; }); };
-  await Promise.all(Array.from({ length: 6 }, work)); fs.writeFileSync(CREDITS, JSON.stringify(Object.fromEntries(Object.entries(c).sort()), null, 1));
+  await Promise.all(Array.from({ length: 5 }, work)); fs.writeFileSync(CREDITS, JSON.stringify(Object.fromEntries(Object.entries(c).sort()), null, 1));
 } else console.log('search | info | get');
